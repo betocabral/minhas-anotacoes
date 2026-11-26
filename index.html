@@ -221,7 +221,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   <div class="sheet-in" role="dialog" aria-label="Sincronização">
     <h2>Sincronizar com o Google Drive</h2>
     <p class="st" id="syncSt">Desligado.</p>
-    <label for="cid">ID do cliente Google
+    <label for="cid" id="manualId">ID do cliente Google
       <input id="cid" type="text" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <div class="row">
@@ -229,7 +229,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
       <button class="btn" id="offBtn" hidden>Desconectar</button>
       <button class="btn" id="sheetClose">Fechar</button>
     </div>
-    <details>
+    <details id="howTo">
       <summary>Como obter o ID do cliente</summary>
       <ol>
         <li>Acesse console.cloud.google.com e crie um projeto.</li>
@@ -549,9 +549,12 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   var FILE = 'minhas-anotacoes.json';
   var SKEY = 'minhas-anotacoes-sync', DKEY = 'minhas-anotacoes-del';
   var SYNC = { id: '', on: false, last: 0 }, localDel = {};
+  /* ID do app: quem usa só toca em "Entrar com Google" */
+  var CFG = '430159236921-tbm6ba49fad1ob9jja8s0uhl6krfepmg.apps.googleusercontent.com';
   var token = null, tokenExp = 0, syncing = false, syncT = null, lastErr = '';
   var sheet = $('#sheet'), syncSt = $('#syncSt'), cid = $('#cid'), dotst = $('#dotst');
   try { var sj = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (sj) SYNC = sj; } catch (e) {}
+  SYNC.id = CFG;
   try { localDel = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) {}
   function saveSync() { try { localStorage.setItem(SKEY, JSON.stringify(SYNC)); } catch (e) {} }
   function saveDel() { try { localStorage.setItem(DKEY, JSON.stringify(localDel)); } catch (e) {} }
@@ -559,7 +562,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   function on() { return !!(SYNC.id && SYNC.on); }
 
   function paintSync() {
-    var s = 'off', t = 'Desligado. Cole o ID do cliente Google e toque em Conectar.';
+    $('#manualId').hidden = true; $('#howTo').hidden = true;
+    var s = 'off', t = 'Entre com a sua conta Google para guardar as notas no seu Drive e ver em outros celulares.';
     if (on()) {
       if (syncing) { s = 'warn'; t = 'Sincronizando…'; }
       else if (lastErr) { s = 'err'; t = lastErr; }
@@ -568,8 +572,9 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     } else if (lastErr) { s = 'err'; t = lastErr; }
     dotst.setAttribute('data-s', on() ? s : 'off');
     syncSt.textContent = t;
-    $('#syncBtn').textContent = on() ? 'Sincronizar agora' : 'Conectar e sincronizar';
+    $('#syncBtn').textContent = on() ? 'Sincronizar agora' : 'Entrar com Google';
     $('#offBtn').hidden = !on();
+    $('#offBtn').textContent = 'Sair da conta';
   }
 
   function canon(ns, del) {
@@ -672,7 +677,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   $('#sheetClose').onclick = goBack;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) goBack(); });
   $('#syncBtn').onclick = function () {
-    var v = cid.value.trim();
+    var v = CFG;
     if (!v) { lastErr = 'Cole o ID do cliente Google no campo acima.'; paintSync(); return; }
     if (v !== SYNC.id) token = null;
     SYNC.id = v; SYNC.on = true; saveSync(); sync(true);
