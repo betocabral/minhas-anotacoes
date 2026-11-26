@@ -363,7 +363,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   function paint() { edEl.style.background = 'var(--n' + cur.c + ')'; }
   function openNote(n, isNew) {
     cur = n; ttl.value = n.t; ed.innerHTML = n.h; updateEmpty(); paint();
-    when.textContent = fmt(n.u); edEl.hidden = false; document.documentElement.style.overflow = 'hidden'; fit(); closePop(); disarm();
+    when.textContent = fmt(n.u); pushView(); edEl.hidden = false; document.documentElement.style.overflow = 'hidden'; fit(); closePop(); disarm();
     try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
     if (isNew) ttl.focus();
   }
@@ -384,14 +384,14 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
       delArmed = true; del.appendChild(document.createTextNode(' Confirmar')); del.setAttribute('aria-label', 'Confirmar exclusão');
       delT = setTimeout(disarm, 3000); return;
     }
-    tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); cur = null; disarm(); save(); scheduleSync(); edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); render();
+    tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); cur = null; disarm(); save(); scheduleSync(); popQuiet(); edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); render();
   };
   $('#add').onclick = function () {
     var n = { id: uid(), c: filter >= 0 ? filter : 0, u: Date.now(), t: '', h: '' };
     notes.unshift(n); openNote(n, true);
   };
-  $('#back').onclick = closeNote;
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) closeNote(); });
+  $('#back').onclick = goBack;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (cur || !sheet.hidden)) goBack(); });
   q.addEventListener('input', render);
   ttl.addEventListener('input', touch);
   ed.addEventListener('input', touch);
@@ -530,6 +530,20 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   document.querySelectorAll('[data-fs]').forEach(function (b) { b.onclick = function () { setFs(+b.getAttribute('data-fs')); }; });
   applyFs();
 
+  /* ---------- botão voltar do celular: fecha a nota ou o painel em vez de sair do app ---------- */
+  var pushed = 0, quiet = 0;
+  function pushView() { try { history.pushState({ v: 1 }, ''); pushed++; } catch (e) {} }
+  function popQuiet() { if (pushed > 0) { pushed--; quiet++; try { history.back(); } catch (e) { quiet--; } } }
+  function goBack() {
+    if (pushed > 0) { try { history.back(); return; } catch (e) {} }
+    if (!sheet.hidden) sheet.hidden = true; else if (cur) closeNote();
+  }
+  window.addEventListener('popstate', function () {
+    if (quiet > 0) { quiet--; return; }
+    pushed = Math.max(0, pushed - 1);
+    if (!sheet.hidden) sheet.hidden = true; else if (cur) closeNote();
+  });
+
   /* ---------- sincronização com o Google Drive (pasta oculta do app) ---------- */
   var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
   var FILE = 'minhas-anotacoes.json';
@@ -654,9 +668,9 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     clearTimeout(syncT); syncT = setTimeout(function () { sync(false); }, 3000);
   }
 
-  $('#cloudBtn').onclick = function () { cid.value = SYNC.id || ''; paintSync(); sheet.hidden = false; };
-  $('#sheetClose').onclick = function () { sheet.hidden = true; };
-  sheet.addEventListener('click', function (e) { if (e.target === sheet) sheet.hidden = true; });
+  $('#cloudBtn').onclick = function () { cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false; };
+  $('#sheetClose').onclick = goBack;
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) goBack(); });
   $('#syncBtn').onclick = function () {
     var v = cid.value.trim();
     if (!v) { lastErr = 'Cole o ID do cliente Google no campo acima.'; paintSync(); return; }
