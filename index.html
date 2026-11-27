@@ -961,7 +961,16 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   var SYNC = { id: '', on: false, last: 0 }, localDel = {};
   /* ID do app: quem usa só toca em "Entrar com Google" */
   var CFG = '430159236921-tbm6ba49fad1ob9jja8s0uhl6krfepmg.apps.googleusercontent.com';
-  var token = null, tokenExp = 0, syncing = false, syncT = null, lastErr = '';
+  var token = null, tokenExp = 0, syncing = false, syncT = null, lastErr = '', again = false;
+  /* o acesso do Google vale cerca de 1 hora: fica guardado para não pedir login a cada volta ao app */
+  var TKEY = 'minhas-anotacoes-token';
+  var RENOVAR = 'O acesso do Google venceu. Suas notas continuam salvas no celular. Toque em Renovar acesso para sincronizar.';
+  try { var tk = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (tk) { token = tk.t; tokenExp = tk.e; } } catch (e) {}
+  function setToken(t, exp) {
+    token = t; tokenExp = exp || 0;
+    try { if (t) localStorage.setItem(TKEY, JSON.stringify({ t: t, e: exp })); else localStorage.removeItem(TKEY); } catch (e) {}
+  }
+  function valid() { return !!token && Date.now() < tokenExp - 60000; }
   var sheet = $('#sheet'), syncSt = $('#syncSt'), cid = $('#cid'), dotst = $('#dotst');
   try { var sj = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (sj) SYNC = sj; } catch (e) {}
   SYNC.id = CFG;
@@ -976,13 +985,14 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     var s = 'off', t = 'Entre com a sua conta Google para guardar as notas no seu Drive e ver em outros celulares.';
     if (on()) {
       if (syncing) { s = 'warn'; t = 'Sincronizando…'; }
+      else if (!valid()) { s = 'warn'; t = lastErr || RENOVAR; }
       else if (lastErr) { s = 'err'; t = lastErr; }
       else if (SYNC.last) { s = 'ok'; t = 'Sincronizado às ' + new Date(SYNC.last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; }
       else { s = 'warn'; t = 'Conectado. Toque em Sincronizar agora.'; }
     } else if (lastErr) { s = 'err'; t = lastErr; }
     dotst.setAttribute('data-s', on() ? s : 'off');
     syncSt.textContent = t;
-    $('#syncBtn').textContent = on() ? 'Sincronizar agora' : 'Entrar com Google';
+    $('#syncBtn').textContent = on() ? (valid() || syncing ? 'Sincronizar agora' : 'Renovar acesso') : 'Entrar com Google';
     $('#offBtn').hidden = !on();
     $('#offBtn').textContent = 'Sair da conta';
   }
@@ -1013,7 +1023,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     setTimeout(function () { if (!done) { done = true; fail(msg); } }, 10000);
   }
   function getToken(interactive, cb) {
-    if (token && Date.now() < tokenExp - 60000) return cb();
+    if (valid()) return cb();
+    if (!interactive) return cb(RENOVAR, true); /* nunca abre janela sozinho */
     loadGis(function () {
       var once = false;
       function fin(e) { if (!once) { once = true; cb(e); } }
@@ -1021,17 +1032,17 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
         client_id: SYNC.id, scope: SCOPE,
         callback: function (r) {
           if (r.error) return fin(r.error);
-          token = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000; fin();
+          setToken(r.access_token, Date.now() + (r.expires_in || 3600) * 1000); fin();
         },
         error_callback: function (e) { fin((e && e.type) || 'erro'); }
       });
-      tc.requestAccessToken({ prompt: interactive ? '' : 'none' });
+      tc.requestAccessToken({ prompt: '' });
     }, function (m) { cb(m, true); });
   }
   function api(url, o) {
     o = o || {}; o.headers = Object.assign({ Authorization: 'Bearer ' + token }, o.headers || {});
     return fetch(url, o).then(function (r) {
-      if (r.status === 401) token = null;
+      if (r.status === 401) setToken(null);
       if (!r.ok) throw new Error('Drive ' + r.status);
       return r;
     });
@@ -1059,30 +1070,42 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body });
   }
 
-  function errText(e, interactive) {
-    if (!interactive) return 'Toque em Sincronizar agora para entrar de novo no Google.';
+  function errText(e) {
     if (e === 'popup_closed') return 'Login cancelado.';
     if (e === 'access_denied') return 'Acesso negado no Google.';
     if (e === 'popup_failed_to_open') return 'O navegador bloqueou a janela de login. Permita pop-ups e tente de novo.';
     return 'Não foi possível entrar (' + e + ').';
   }
+  /* aplica o que veio do Drive, inclusive se houver uma nota aberta */
+  function apply(m) {
+    notes = m.notes; localDel = m.del; save(); saveDel();
+    if (cur) {
+      var x = byId(cur.id);
+      if (!x || x.x) { cur = null; disarm(); popQuiet(); edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); }
+      else if (x !== cur) { /* a nota aberta foi alterada em outro aparelho */
+        cur = x; ttl.value = x.t; ed.innerHTML = x.h; updateEmpty(); paint(); when.textContent = fmt(x.u); hist = [snap()]; hi = 0; paintHist();
+      }
+    }
+    render();
+  }
   function sync(interactive) {
-    if (!ready || syncing || !on() || cur) return;
-    syncing = true; lastErr = ''; paintSync();
-    function end() { syncing = false; paintSync(); }
+    if (!ready || !on()) return;
+    if (syncing) { again = true; return; }
+    syncing = true; again = false; lastErr = ''; paintSync();
+    function end() { syncing = false; paintSync(); if (again) sync(false); }
     getToken(interactive, function (err, plain) {
-      if (err) { lastErr = plain ? err : errText(err, interactive); return end(); }
+      if (err) { lastErr = plain ? err : errText(err); again = false; return end(); }
       findFile().then(function (id) {
         return (id ? readFile(id) : Promise.resolve({ notes: [], del: {} })).then(function (remote) {
-          if (cur) return;
+          flush();
           var rn = remote.notes || [], rd = remote.del || {};
           var m = merge(rn, rd);
-          notes = m.notes; localDel = m.del; save(); saveDel(); render();
           var out = canon(m.notes, m.del);
+          apply(m);
           if (out !== canon(rn, rd)) return writeFile(id, out);
         });
       }).then(function () { SYNC.last = Date.now(); saveSync(); })
-        .catch(function (e) { lastErr = 'Erro ao sincronizar (' + e.message + '). Tente de novo.'; })
+        .catch(function (e) { lastErr = token ? 'Erro ao sincronizar (' + e.message + '). Será tentado de novo.' : ''; })
         .then(end);
     });
   }
@@ -1091,20 +1114,19 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     clearTimeout(syncT); syncT = setTimeout(function () { sync(false); }, 3000);
   }
 
-  $('#cloudBtn').onclick = function () { cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false; };
+  $('#cloudBtn').onclick = function () { loadGis(function () {}, function () {}); /* deixa o login pronto para o toque */ cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false; };
   $('#sheetClose').onclick = goBack;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) goBack(); });
   $('#syncBtn').onclick = function () {
     var v = CFG;
     if (!v) { lastErr = 'Cole o ID do cliente Google no campo acima.'; paintSync(); return; }
-    if (v !== SYNC.id) token = null;
+    if (v !== SYNC.id) setToken(null);
     SYNC.id = v; SYNC.on = true; saveSync(); sync(true);
   };
   $('#offBtn').onclick = function () {
     try { if (token && window.google) google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
-    token = null; SYNC.on = false; lastErr = ''; saveSync(); paintSync();
+    setToken(null); SYNC.on = false; lastErr = ''; saveSync(); paintSync();
   };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) scheduleSync(); });
   window.addEventListener('online', scheduleSync);
   setInterval(function () { if (!document.hidden) sync(false); }, 120000);
 
@@ -1114,7 +1136,11 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     if (on()) sync(false);
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { flush(); save(); } });
+  /* ao sair do app salva e envia; ao voltar busca o que mudou */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { flush(); save(); }
+    clearTimeout(syncT); sync(false);
+  });
   window.addEventListener('pagehide', function () { flush(); save(); });
 })();
 </script>
