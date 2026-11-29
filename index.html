@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#2f5bea">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -232,6 +232,21 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
 .when { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .bar .ib { flex: none; }
 .fail { position: fixed; z-index: 40; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); padding: 12px 14px; border-radius: 14px; background: #b42318; color: #fff; font-size: 0.875rem; }
+/* a nota rola como uma página comum: assim a seleção pode ser arrastada além da tela */
+body.note-open { padding: 0; }
+body.note-open .wrap, body.note-open .fab { display: none; }
+.editor { position: relative; height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; padding-top: 0; }
+.ed-in { background: inherit; min-height: inherit; }
+.editor .ed-in, .editor .top { background: inherit; }
+.top { position: sticky; top: 0; z-index: 2; padding-top: env(safe-area-inset-top, 0px); }
+.editor .pop { max-height: 38vh; }
+.scroll { flex: 1 0 auto; overflow: visible; overscroll-behavior: auto; display: flex; flex-direction: column; touch-action: manipulation; padding-bottom: 40px; }
+.ed { flex: 1 0 auto; }
+.hint { flex: 1; min-width: 0; text-align: center; font-size: 0.75rem; opacity: .65; line-height: 1.2; }
+.editor.reading .tools, .editor.reading #undoBtn, .editor.reading #redoBtn, .editor.reading #done, .editor:not(.reading) .hint { display: none; }
+.editor:not(.reading) .bar .sp { flex: 1; }
+.editor.reading .bar .sp { display: none; }
+.editor:not(.reading) .when { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .fab { transition: transform .12s ease; }
   .card:active, .fab:active { transform: scale(.97); }
@@ -340,6 +355,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
 
 <section class="editor" id="editor" hidden aria-label="Editor de nota">
   <div class="ed-in">
+    <div class="top">
     <div class="bar">
       <button class="ib" id="back" aria-label="Voltar">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
@@ -351,7 +367,11 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>
       </button>
       <span class="sp"></span>
+      <span class="hint">Toque 2 vezes para editar</span>
       <span class="when" id="when"></span>
+      <button class="ib" id="done" aria-label="Concluir edição">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
       <button class="ib" id="ncolor" aria-label="Cor da nota">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
       </button>
@@ -388,6 +408,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
       <button class="ib" data-cmd="fs+" aria-label="Aumentar letra do app">A+</button>
     </div>
     <div class="pop" id="pop" hidden></div>
+    </div>
     <div class="scroll" id="scroll">
     <input id="title" type="text" placeholder="Título" autocomplete="off" aria-label="Título da nota">
     <div class="ed empty" id="body" contenteditable="true" data-ph="Escreva sua nota…" role="textbox" aria-multiline="true" aria-label="Texto da nota"></div>
@@ -564,10 +585,49 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   function openNote(n, isNew) {
     cur = n; ttl.value = n.t; ed.innerHTML = n.h; updateEmpty(); paint();
     hist = [snap()]; hi = 0; paintHist();
-    when.textContent = fmt(n.u); pushView(); edEl.hidden = false; document.documentElement.style.overflow = 'hidden'; fit(); closePop(); disarm();
+    when.textContent = fmt(n.u); pushView(); homeY = window.scrollY; edEl.hidden = false; document.body.classList.add('note-open'); window.scrollTo(0, 0); closePop(); disarm(); setEditing(!!isNew);
     try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
     if (isNew) ttl.focus();
   }
+  /* ---------- leitura e edição ---------- */
+  var editing = false, homeY = 0;
+  function setEditing(v) {
+    editing = v;
+    ed.contentEditable = v ? 'true' : 'false'; ttl.readOnly = !v;
+    ed.setAttribute('data-ph', v ? 'Escreva sua nota…' : 'Toque duas vezes para escrever');
+    edEl.classList.toggle('reading', !v);
+    if (!v) { closePop(); if (document.activeElement === ed || document.activeElement === ttl) document.activeElement.blur(); getSelection().removeAllRanges(); }
+  }
+  /* entra na edição com o cursor onde foram os dois toques */
+  function editAt(x, y, target) {
+    if (!cur || editing) return;
+    setEditing(true);
+    if (target === ttl) { ttl.focus({ preventScroll: true }); return; }
+    var r = null, s = getSelection();
+    var before = document.caretRangeFromPoint ? null : document.caretPositionFromPoint;
+    /* a barra empurrou o texto para baixo: procura o ponto na posição nova */
+    var shift = $('#tools').offsetHeight + 8;
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y + shift);
+    else if (before) { var c = document.caretPositionFromPoint(x, y + shift); if (c) { r = document.createRange(); r.setStart(c.offsetNode, c.offset); } }
+    ed.focus({ preventScroll: true });
+    if (!r || !ed.contains(r.startContainer) || r.startContainer === ed) { r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
+    r.collapse(true); s.removeAllRanges(); s.addRange(r);
+    window.scrollBy(0, shift); /* mantém a linha tocada no mesmo lugar */
+    requestAnimationFrame(keepVisible);
+  }
+  var tapT = 0, tapX = 0, tapY = 0;
+  $('#scroll').addEventListener('click', function (e) {
+    if (editing || (e.target.classList && e.target.classList.contains('box'))) { tapT = 0; return; }
+    var now = Date.now();
+    if (now - tapT < 450 && Math.abs(e.clientX - tapX) < 40 && Math.abs(e.clientY - tapY) < 40) { tapT = 0; editAt(e.clientX, e.clientY, e.target); }
+    else { tapT = now; tapX = e.clientX; tapY = e.clientY; }
+  });
+  $('#done').onclick = function () { flush(); save(); setEditing(false); scheduleSync(); };
+  function hideEditor() {
+    edEl.hidden = true; setEditing(false); document.body.classList.remove('note-open');
+    var y = homeY; requestAnimationFrame(function () { window.scrollTo(0, y); });
+  }
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
   /* ---------- desfazer / refazer ---------- */
   var hist = [], hi = 0, lastType = 0;
   /* posição do cursor como caminho de nós, ignorando textos vazios e unindo textos vizinhos (é assim que o HTML volta) */
@@ -646,7 +706,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     if (!cur) return;
     flush();
     if (!cur.t.trim() && !plain(cur.h) && cur.h.indexOf('class="ck"') < 0) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
-    clearTimeout(saveT); save(); cur = null; edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); render(); scheduleSync();
+    clearTimeout(saveT); save(); cur = null; hideEditor(); render(); scheduleSync();
   }
   function disarm() { delArmed = false; clearTimeout(delT); del.lastChild.nodeType === 3 && del.removeChild(del.lastChild); del.setAttribute('aria-label', 'Excluir nota'); }
   var toast = $('#toast'), toastT = null, lastId = null;
@@ -659,7 +719,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     var blank = !cur.t.trim() && !plain(cur.h) && cur.h.indexOf('class="ck"') < 0;
     if (blank) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
     else { cur.x = cur.u = Date.now(); lastId = cur.id; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 6000); }
-    cur = null; disarm(); save(); scheduleSync(); popQuiet(); edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); render();
+    cur = null; disarm(); save(); scheduleSync(); popQuiet(); hideEditor(); render();
   };
   function byId(id) { return notes.filter(function (n) { return n.id === id; })[0]; }
   function restore(id) {
@@ -741,7 +801,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     });
   });
   document.addEventListener('keydown', function (e) {
-    if (!cur || !(e.ctrlKey || e.metaKey)) return;
+    if (!cur || !editing || !(e.ctrlKey || e.metaKey)) return;
     var k = e.key.toLowerCase();
     if (k === 'z' || k === 'y') { e.preventDefault(); travel(k === 'y' || e.shiftKey ? 1 : -1); }
   });
@@ -756,6 +816,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   ed.addEventListener('input', touch);
   ed.addEventListener('paste', function (e) {
     e.preventDefault();
+    if (!editing) return;
     var t = (e.clipboardData || window.clipboardData).getData('text/plain');
     if (t.length < 5000) { document.execCommand('insertText', false, t); return; }
     pasteBig(t);
@@ -898,30 +959,48 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   }
   document.addEventListener('selectionchange', refreshState);
 
-  /* teclado: o editor acompanha a área visível, a barra fica fixa no topo e só o texto rola */
-  var sc = $('#scroll'), vv = window.visualViewport;
+  /* teclado: mantém o cursor visível entre a barra e o teclado (nunca interfere numa seleção) */
+  var vv = window.visualViewport, topEl = edEl.querySelector('.top');
+  function limits() { return [topEl.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : window.innerHeight]; }
   function keepVisible() {
     var s = getSelection();
-    if (!cur || !s.rangeCount || !ed.contains(s.anchorNode)) return;
-    var r = s.getRangeAt(0), rect = r.getBoundingClientRect();
+    if (!cur || !editing || !s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return;
+    var rect = s.getRangeAt(0).getBoundingClientRect();
     if (!rect.height && !rect.width) {
       var n = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode;
+      if (n === ed) return;
       rect = n.getBoundingClientRect();
     }
-    var box = sc.getBoundingClientRect(), pad = 16;
-    if (rect.height > box.height - 2 * pad) sc.scrollTop += rect.top - box.top - pad;
-    else if (rect.bottom > box.bottom - pad) sc.scrollTop += rect.bottom - box.bottom + pad;
-    else if (rect.top < box.top + pad) sc.scrollTop -= box.top + pad - rect.top;
+    var l = limits(), pad = 12;
+    if (rect.bottom > l[1] - pad && rect.height < l[1] - l[0]) window.scrollBy(0, rect.bottom - l[1] + pad);
+    else if (rect.top < l[0] + pad) window.scrollBy(0, rect.top - l[0] - pad);
   }
-  function fit() {
-    if (edEl.hidden) return;
-    if (vv) { edEl.style.height = vv.height + 'px'; edEl.style.top = vv.offsetTop + 'px'; }
-    requestAnimationFrame(keepVisible);
-  }
-  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  function fit() { if (!edEl.hidden) requestAnimationFrame(keepVisible); }
+  if (vv) vv.addEventListener('resize', fit);
   document.addEventListener('selectionchange', function () { requestAnimationFrame(keepVisible); });
   ed.addEventListener('input', keepVisible);
-  window.addEventListener('scroll', function () { if (!edEl.hidden && window.scrollY) window.scrollTo(0, 0); });
+
+  /* arrastando a seleção até a beira da tela, a página acompanha */
+  var lastSel = null;
+  function edge(node, off) {
+    var r = document.createRange(); r.setStart(node, off); r.collapse(true);
+    var q = r.getClientRects()[0];
+    if (!q && node.nodeType === 3 && off > 0) { r.setStart(node, off - 1); r.setEnd(node, off); q = r.getClientRects()[0]; }
+    return q;
+  }
+  document.addEventListener('selectionchange', function () {
+    var s = getSelection();
+    if (!cur || !s.rangeCount || s.isCollapsed || !ed.contains(s.anchorNode)) { lastSel = null; return; }
+    var r = s.getRangeAt(0), now = { a: r.startContainer, ao: r.startOffset, b: r.endContainer, bo: r.endOffset }, old = lastSel;
+    lastSel = now;
+    if (!old) return;
+    var endMoved = now.b !== old.b || now.bo !== old.bo, startMoved = now.a !== old.a || now.ao !== old.ao;
+    if (endMoved === startMoved) return; /* só quando uma das pontas está sendo arrastada */
+    var q = endMoved ? edge(now.b, now.bo) : edge(now.a, now.ao); if (!q) return;
+    var l = limits(), zone = 70;
+    if (q.bottom > l[1] - zone && q.bottom < l[1] + zone) window.scrollBy(0, 60);
+    else if (q.top < l[0] + zone / 2 && q.top > l[0] - zone) window.scrollBy(0, -60);
+  });
 
   /* tamanho da letra do app inteiro */
   var FS = [0.85, 1, 1.15, 1.3, 1.5, 1.75], fsI = 1, fsv = $('#fsv');
@@ -1081,7 +1160,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     notes = m.notes; localDel = m.del; save(); saveDel();
     if (cur) {
       var x = byId(cur.id);
-      if (!x || x.x) { cur = null; disarm(); popQuiet(); edEl.hidden = true; document.documentElement.style.overflow = ''; closePop(); }
+      if (!x || x.x) { cur = null; disarm(); popQuiet(); hideEditor(); }
       else if (x !== cur) { /* a nota aberta foi alterada em outro aparelho */
         cur = x; ttl.value = x.t; ed.innerHTML = x.h; updateEmpty(); paint(); when.textContent = fmt(x.u); hist = [snap()]; hi = 0; paintHist();
       }
