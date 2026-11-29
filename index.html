@@ -273,19 +273,24 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   <div class="sheet-in" role="dialog" aria-label="Sincronização">
     <h2>Sincronizar com o Google Drive</h2>
     <p class="st" id="syncSt">Desligado.</p>
-    <div id="fields">
-      <label for="url">Link do programa (termina em /exec)
-        <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-      <label for="pass" style="margin-top:12px">Senha
-        <input id="pass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-    </div>
+    <label for="cid" id="manualId">ID do cliente Google
+      <input id="cid" type="text" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
     <div class="row">
-      <button class="btn primary" id="syncBtn">Conectar</button>
+      <button class="btn primary" id="syncBtn">Conectar e sincronizar</button>
       <button class="btn" id="offBtn" hidden>Desconectar</button>
       <button class="btn" id="sheetClose">Fechar</button>
     </div>
+    <details id="howTo">
+      <summary>Como obter o ID do cliente</summary>
+      <ol>
+        <li>Acesse console.cloud.google.com e crie um projeto.</li>
+        <li>Em APIs e serviços, Biblioteca, ative a Google Drive API.</li>
+        <li>Em Tela de permissão OAuth, escolha Externo, preencha o nome do app e o seu e-mail, e adicione o seu e-mail em Usuários de teste.</li>
+        <li>Em Credenciais, Criar credenciais, ID do cliente OAuth, escolha Aplicativo da Web. Em Origens JavaScript autorizadas, coloque o endereço do app, como https://nome.netlify.app, sem barra no final.</li>
+        <li>Copie o ID do cliente, cole acima e toque em Conectar. Em outro celular, cole o mesmo ID e entre com a mesma conta.</li>
+      </ol>
+    </details>
   </div>
 </div>
 
@@ -950,32 +955,46 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
   });
 
   /* ---------- sincronização com o Google Drive (pasta oculta do app) ---------- */
-  var SKEY = 'minhas-anotacoes-ponte', DKEY = 'minhas-anotacoes-del';
-  /* a ligação é feita uma única vez em cada aparelho: link do programa + senha */
-  var conn = null, last = 0, localDel = {}, syncing = false, syncT = null, lastErr = '', again = false;
-  var sheet = $('#sheet'), syncSt = $('#syncSt'), dotst = $('#dotst'), urlIn = $('#url'), passIn = $('#pass');
-  try { conn = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) {}
-  try { localStorage.removeItem('minhas-anotacoes-token'); localStorage.removeItem('minhas-anotacoes-sync'); } catch (e) {}
+  var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var FILE = 'minhas-anotacoes.json';
+  var SKEY = 'minhas-anotacoes-sync', DKEY = 'minhas-anotacoes-del';
+  var SYNC = { id: '', on: false, last: 0 }, localDel = {};
+  /* ID do app: quem usa só toca em "Entrar com Google" */
+  var CFG = '430159236921-tbm6ba49fad1ob9jja8s0uhl6krfepmg.apps.googleusercontent.com';
+  var token = null, tokenExp = 0, syncing = false, syncT = null, lastErr = '', again = false;
+  /* o acesso do Google vale cerca de 1 hora: fica guardado para não pedir login a cada volta ao app */
+  var TKEY = 'minhas-anotacoes-token';
+  var RENOVAR = 'O acesso do Google venceu. Suas notas continuam salvas no celular. Toque em Renovar acesso para sincronizar.';
+  try { var tk = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (tk) { token = tk.t; tokenExp = tk.e; } } catch (e) {}
+  function setToken(t, exp) {
+    token = t; tokenExp = exp || 0;
+    try { if (t) localStorage.setItem(TKEY, JSON.stringify({ t: t, e: exp })); else localStorage.removeItem(TKEY); } catch (e) {}
+  }
+  function valid() { return !!token && Date.now() < tokenExp - 60000; }
+  var sheet = $('#sheet'), syncSt = $('#syncSt'), cid = $('#cid'), dotst = $('#dotst');
+  try { var sj = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (sj) SYNC = sj; } catch (e) {}
+  SYNC.id = CFG;
   try { localDel = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) {}
-  function saveConn() { try { if (conn) localStorage.setItem(SKEY, JSON.stringify(conn)); else localStorage.removeItem(SKEY); } catch (e) {} }
+  function saveSync() { try { localStorage.setItem(SKEY, JSON.stringify(SYNC)); } catch (e) {} }
   function saveDel() { try { localStorage.setItem(DKEY, JSON.stringify(localDel)); } catch (e) {} }
   function tomb(id) { localDel[id] = Date.now(); saveDel(); }
-  function on() { return !!conn; }
+  function on() { return !!(SYNC.id && SYNC.on); }
 
   function paintSync() {
-    var s = 'off', t = 'Conecte uma única vez. Depois o app sincroniza sozinho.';
+    $('#manualId').hidden = true; $('#howTo').hidden = true;
+    var s = 'off', t = 'Entre com a sua conta Google para guardar as notas no seu Drive e ver em outros celulares.';
     if (on()) {
       if (syncing) { s = 'warn'; t = 'Sincronizando…'; }
+      else if (!valid()) { s = 'warn'; t = lastErr || RENOVAR; }
       else if (lastErr) { s = 'err'; t = lastErr; }
-      else if (last) { s = 'ok'; t = 'Sincronizado às ' + new Date(last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; }
-      else { s = 'warn'; t = 'Conectado.'; }
-    } else if (lastErr) t = lastErr;
+      else if (SYNC.last) { s = 'ok'; t = 'Sincronizado às ' + new Date(SYNC.last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; }
+      else { s = 'warn'; t = 'Conectado. Toque em Sincronizar agora.'; }
+    } else if (lastErr) { s = 'err'; t = lastErr; }
     dotst.setAttribute('data-s', on() ? s : 'off');
     syncSt.textContent = t;
-    $('#fields').hidden = on();
-    $('#syncBtn').textContent = on() ? 'Sincronizar agora' : 'Conectar';
-    $('#syncBtn').disabled = syncing;
+    $('#syncBtn').textContent = on() ? (valid() || syncing ? 'Sincronizar agora' : 'Renovar acesso') : 'Entrar com Google';
     $('#offBtn').hidden = !on();
+    $('#offBtn').textContent = 'Sair da conta';
   }
 
   function canon(ns, del) {
@@ -994,6 +1013,69 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     return { notes: out, del: del };
   }
 
+  function loadGis(cb, fail) {
+    if (window.google && google.accounts && google.accounts.oauth2) return cb();
+    var done = false, msg = 'Sem acesso ao Google. A sincronização funciona no app instalado, com internet.';
+    var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = function () { if (!done) { done = true; cb(); } };
+    s.onerror = function () { if (!done) { done = true; fail(msg); } };
+    document.head.appendChild(s);
+    setTimeout(function () { if (!done) { done = true; fail(msg); } }, 10000);
+  }
+  function getToken(interactive, cb) {
+    if (valid()) return cb();
+    if (!interactive) return cb(RENOVAR, true); /* nunca abre janela sozinho */
+    loadGis(function () {
+      var once = false;
+      function fin(e) { if (!once) { once = true; cb(e); } }
+      var tc = google.accounts.oauth2.initTokenClient({
+        client_id: SYNC.id, scope: SCOPE,
+        callback: function (r) {
+          if (r.error) return fin(r.error);
+          setToken(r.access_token, Date.now() + (r.expires_in || 3600) * 1000); fin();
+        },
+        error_callback: function (e) { fin((e && e.type) || 'erro'); }
+      });
+      tc.requestAccessToken({ prompt: '' });
+    }, function (m) { cb(m, true); });
+  }
+  function api(url, o) {
+    o = o || {}; o.headers = Object.assign({ Authorization: 'Bearer ' + token }, o.headers || {});
+    return fetch(url, o).then(function (r) {
+      if (r.status === 401) setToken(null);
+      if (!r.ok) throw new Error('Drive ' + r.status);
+      return r;
+    });
+  }
+  function findFile() {
+    var u = 'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q=' + encodeURIComponent("name='" + FILE + "'");
+    return api(u).then(function (r) { return r.json(); }).then(function (j) { return j.files && j.files[0] ? j.files[0].id : null; });
+  }
+  function readFile(id) {
+    return api('https://www.googleapis.com/drive/v3/files/' + id + '?alt=media').then(function (r) { return r.json(); });
+  }
+  function writeFile(id, data) {
+    if (new Blob([data]).size > 4e6) {
+      var url = 'https://www.googleapis.com/upload/drive/v3/files' + (id ? '/' + id : '') + '?uploadType=resumable';
+      return api(url, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' },
+        body: JSON.stringify(id ? {} : { name: FILE, parents: ['appDataFolder'] }) }).then(function (r) {
+        var to = r.headers.get('Location'); if (!to) throw new Error('envio grande');
+        return api(to, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: data });
+      });
+    }
+    if (id) return api('https://www.googleapis.com/upload/drive/v3/files/' + id + '?uploadType=media', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: data });
+    var bd = 'minhas_anotacoes_' + Date.now();
+    var body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: FILE, parents: ['appDataFolder'] }) +
+      '\r\n--' + bd + '\r\nContent-Type: application/json\r\n\r\n' + data + '\r\n--' + bd + '--';
+    return api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body });
+  }
+
+  function errText(e) {
+    if (e === 'popup_closed') return 'Login cancelado.';
+    if (e === 'access_denied') return 'Acesso negado no Google.';
+    if (e === 'popup_failed_to_open') return 'O navegador bloqueou a janela de login. Permita pop-ups e tente de novo.';
+    return 'Não foi possível entrar (' + e + ').';
+  }
   /* aplica o que veio do Drive, inclusive se houver uma nota aberta */
   function apply(m) {
     notes = m.notes; localDel = m.del; save(); saveDel();
@@ -1006,78 +1088,58 @@ h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spac
     }
     render();
   }
-  var AJUDA = 'Confira o link e se, na implantação, "Quem pode acessar" está como "Qualquer pessoa".';
-  var ERROS = { senha: 'Senha incorreta.', trocar: 'Troque a senha no programa (12 caracteres ou mais) e publique uma nova versão.' };
-  /* um único pedido: envia as notas, o programa junta com as do Drive e devolve o que mudou */
-  function exchange(c, leaving) {
-    flush();
-    var body = JSON.stringify({ senha: c.senha, dados: canon(notes, localDel) });
-    var o = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body };
-    /* pedidos pequenos continuam mesmo que o app seja fechado */
-    if (leaving && new Blob([body]).size < 60000) o.keepalive = true;
-    else if (window.AbortController) { var ac = new AbortController(); o.signal = ac.signal; setTimeout(function () { ac.abort(); }, 120000); }
-    return fetch(c.url, o).catch(function () {
-      throw new Error(navigator.onLine === false ? 'Sem internet. O app sincroniza quando a conexão voltar.' : 'Não foi possível falar com o programa. ' + AJUDA);
-    }).then(function (r) {
-      return r.json().catch(function () { throw new Error('O programa não respondeu como esperado. ' + AJUDA); });
-    }).then(function (j) {
-      if (!j.ok) throw new Error(ERROS[j.erro] || 'O programa recusou o pedido (' + j.erro + ').');
-      if (j.igual || c !== conn) return;
-      var remote = JSON.parse(j.dados);
-      flush();
-      var m = merge(remote.notes || [], remote.del || {});
-      var changed = canon(m.notes, m.del) !== canon(notes, localDel);
-      var pending = canon(m.notes, m.del) !== j.dados;
-      if (changed) apply(m);
-      if (pending) again = true; /* algo mudou aqui durante o envio */
-    });
-  }
-  function sync() {
+  function sync(interactive) {
     if (!ready || !on()) return;
     if (syncing) { again = true; return; }
-    var c = conn; syncing = true; again = false; lastErr = ''; paintSync();
-    exchange(c, document.hidden).then(function () { if (c === conn) { last = Date.now(); c.ok = true; saveConn(); } })
-      .catch(function (e) {
-        if (c !== conn) return;
-        lastErr = e.message; again = false;
-        if (!c.ok) { conn = null; saveConn(); } /* primeira conexão falhou: volta para os campos */
-      })
-      .then(function () { syncing = false; paintSync(); if (again) scheduleSync(); });
+    syncing = true; again = false; lastErr = ''; paintSync();
+    function end() { syncing = false; paintSync(); if (again) sync(false); }
+    getToken(interactive, function (err, plain) {
+      if (err) { lastErr = plain ? err : errText(err); again = false; return end(); }
+      findFile().then(function (id) {
+        return (id ? readFile(id) : Promise.resolve({ notes: [], del: {} })).then(function (remote) {
+          flush();
+          var rn = remote.notes || [], rd = remote.del || {};
+          var m = merge(rn, rd);
+          var out = canon(m.notes, m.del);
+          apply(m);
+          if (out !== canon(rn, rd)) return writeFile(id, out);
+        });
+      }).then(function () { SYNC.last = Date.now(); saveSync(); })
+        .catch(function (e) { lastErr = token ? 'Erro ao sincronizar (' + e.message + '). Será tentado de novo.' : ''; })
+        .then(end);
+    });
   }
   function scheduleSync() {
     if (!on()) return;
-    clearTimeout(syncT); syncT = setTimeout(sync, 3000);
+    clearTimeout(syncT); syncT = setTimeout(function () { sync(false); }, 3000);
   }
 
-  $('#cloudBtn').onclick = function () { paintSync(); pushView(); sheet.hidden = false; };
+  $('#cloudBtn').onclick = function () { loadGis(function () {}, function () {}); /* deixa o login pronto para o toque */ cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false; };
   $('#sheetClose').onclick = goBack;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) goBack(); });
   $('#syncBtn').onclick = function () {
-    if (!on()) {
-      var u = urlIn.value.trim(), k = passIn.value;
-      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)) { lastErr = 'Cole o link completo, que começa com https://script.google.com e termina em /exec.'; paintSync(); return; }
-      if (!k) { lastErr = 'Digite a senha que você colocou no programa.'; paintSync(); return; }
-      conn = { url: u, senha: k };
-    }
-    sync();
+    var v = CFG;
+    if (!v) { lastErr = 'Cole o ID do cliente Google no campo acima.'; paintSync(); return; }
+    if (v !== SYNC.id) setToken(null);
+    SYNC.id = v; SYNC.on = true; saveSync(); sync(true);
   };
-  $('#offBtn').onclick = function () { conn = null; last = 0; lastErr = ''; saveConn(); paintSync(); };
+  $('#offBtn').onclick = function () {
+    try { if (token && window.google) google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
+    setToken(null); SYNC.on = false; lastErr = ''; saveSync(); paintSync();
+  };
   window.addEventListener('online', scheduleSync);
-  setInterval(function () { if (!document.hidden) sync(); }, 120000);
+  setInterval(function () { if (!document.hidden) sync(false); }, 120000);
 
   $('#add').disabled = true; paintSync();
   load().then(function (a) {
     notes = a; ready = true; $('#add').disabled = false; save(); buildChips(); render();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-    sync();
+    if (on()) sync(false);
   });
   /* ao sair do app salva e envia; ao voltar busca o que mudou */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { flush(); save(); }
-    clearTimeout(syncT);
-    /* se já houver um envio em andamento ao sair, manda mais um com as últimas alterações */
-    if (document.hidden && syncing && ready && on()) exchange(conn, true).catch(function () {});
-    else sync();
+    clearTimeout(syncT); sync(false);
   });
   window.addEventListener('pagehide', function () { flush(); save(); });
 })();
