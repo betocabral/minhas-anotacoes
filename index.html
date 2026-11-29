@@ -253,6 +253,10 @@ body.note-open .wrap, body.note-open .fab { display: none; }
 .editor .ed-in { padding-top: var(--toph, 62px); }
 /* texto grande: só no trecho escolhido */
 .tg { font-family: var(--display); font-weight: 700; font-size: 1.28em; line-height: 1.3; }
+/* tamanhos aplicados a um trecho (z2 é o normal) */
+.z { line-height: 1.3; }
+.z0 { font-size: 0.72em; } .z1 { font-size: 0.85em; } .z3 { font-size: 1.18em; } .z4 { font-size: 1.4em; }
+.z5 { font-size: 1.65em; } .z6 { font-size: 1.95em; } .z7 { font-size: 2.3em; } .z8 { font-size: 2.75em; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .fab { transition: transform .12s ease; }
   .card:active, .fab:active { transform: scale(.97); }
@@ -413,8 +417,8 @@ body.note-open .wrap, body.note-open .fab { display: none; }
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h10M10 5l-2 14M4 20L20 4" /></svg>
       </button>
       <span class="sep"></span>
-      <button class="ib" data-cmd="fs-" aria-label="Diminuir letra do app">A−</button>
-      <button class="ib" data-cmd="fs+" aria-label="Aumentar letra do app">A+</button>
+      <button class="ib" data-cmd="fs-" aria-label="Diminuir o texto selecionado">A−</button>
+      <button class="ib" data-cmd="fs+" aria-label="Aumentar o texto selecionado">A+</button>
     </div>
     <div class="pop" id="pop" hidden></div>
     </div>
@@ -946,18 +950,19 @@ body.note-open .wrap, body.note-open .fab { display: none; }
   tools.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cmd]'); if (!b) return;
     var c = b.getAttribute('data-cmd');
-    if (c === 'fs-' || c === 'fs+') { setFs(c === 'fs+' ? 1 : -1); return; }
     if (c === 'fore' || c === 'hilite') { openPop(c); return; }
     closePop(); focusEd();
     if (c === 'h2') {
       if (!setBig()) { hintPop('Selecione primeiro o texto que quer aumentar.'); return; }
+    } else if (c === 'fs-' || c === 'fs+') {
+      if (!setSize(c === 'fs+' ? 1 : -1)) { hintPop('Selecione primeiro o texto que quer ' + (c === 'fs+' ? 'aumentar.' : 'diminuir.')); return; }
     } else if (c === 'check') {
       var blk = ckBlock();
       if (blk) { var bx = blk.querySelector('.box'); if (bx) bx.remove(); blk.removeAttribute('class'); }
       else document.execCommand('insertHTML', false, '<div class="ck"><span class="box" contenteditable="false" data-c="0"></span>' + ZW + '</div>');
     } else {
       document.execCommand(c);
-      if (c === 'removeFormat') setBig(false);
+      if (c === 'removeFormat') { setBig(false); setSize(0); }
     }
     touch(); refreshState();
   });
@@ -975,19 +980,45 @@ body.note-open .wrap, body.note-open .fab { display: none; }
   function bigOf(n) { for (n = n.parentNode; n && n !== ed; n = n.parentNode) if (n.nodeName === 'H2' || (n.classList && n.classList.contains('tg'))) return n; return null; }
   function wrapBig(n) { var sp = document.createElement('span'); sp.className = 'tg'; n.parentNode.insertBefore(sp, n); sp.appendChild(n); }
   function unwrap(el) { while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el); el.remove(); }
-  /* force: false só remove; sem argumento, alterna. Devolve false se não há texto selecionado */
-  function setBig(force) {
-    var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return false;
+  /* recorta os textos nas pontas da seleção e devolve só o que foi selecionado */
+  function pickSelected() {
+    var s = getSelection(); if (!s.rangeCount || s.isCollapsed) return null;
     var r = s.getRangeAt(0), parts = textsIn(ed).filter(function (n) { return r.intersectsNode(n); }).map(function (n) {
       return { n: n, a: n === r.startContainer ? r.startOffset : 0, b: n === r.endContainer ? r.endOffset : n.length };
     }).filter(function (x) { return x.b > x.a; });
-    if (!parts.length) return false;
-    var picked = parts.map(function (x) {
+    if (!parts.length) return null;
+    return parts.map(function (x) {
       var n = x.n;
       if (x.b < n.length) n.splitText(x.b);
       if (x.a > 0) n = n.splitText(x.a);
       return n;
     });
+  }
+  function reselect(picked) {
+    var s = getSelection(), r = document.createRange(), last = picked[picked.length - 1];
+    r.setStart(picked[0], 0); r.setEnd(last, last.length); s.removeAllRanges(); s.addRange(r);
+  }
+  function sizeOf(n) { for (n = n.parentNode; n && n !== ed; n = n.parentNode) if (n.classList && n.classList.contains('z')) return n; return null; }
+  function wrapSize(n, level) { var sp = document.createElement('span'); sp.className = 'z z' + level; n.parentNode.insertBefore(sp, n); sp.appendChild(n); }
+  /* d: +1 aumenta, -1 diminui, 0 volta ao normal; cada toque muda um passo */
+  function setSize(d) {
+    var picked = pickSelected(); if (!picked) return false;
+    picked.forEach(function (n) {
+      var box = sizeOf(n), level = box ? +box.className.replace(/\D/g, '') : 2;
+      while (box) {
+        var keep = +box.className.replace(/\D/g, '');
+        textsIn(box).forEach(function (m) { if (picked.indexOf(m) < 0) wrapSize(m, keep); });
+        unwrap(box); box = sizeOf(n);
+      }
+      level = d ? Math.max(0, Math.min(8, level + d)) : 2;
+      if (level !== 2) wrapSize(n, level);
+    });
+    reselect(picked);
+    return true;
+  }
+  /* force: false só remove; sem argumento, alterna. Devolve false se não há texto selecionado */
+  function setBig(force) {
+    var picked = pickSelected(); if (!picked) return false;
     var turnOn = force === undefined ? picked.some(function (n) { return !bigOf(n); }) : force;
     picked.forEach(function (n) {
       var box = bigOf(n);
@@ -1000,15 +1031,14 @@ body.note-open .wrap, body.note-open .fab { display: none; }
         box = bigOf(n);
       }
     });
-    var nr = document.createRange(), last = picked[picked.length - 1];
-    nr.setStart(picked[0], 0); nr.setEnd(last, last.length); s.removeAllRanges(); s.addRange(nr);
+    reselect(picked);
     return true;
   }
   /* depois do Enter, a linha nova volta ao tamanho normal */
   ed.addEventListener('input', function (e) {
     if (e.inputType !== 'insertParagraph' && e.inputType !== 'insertLineBreak') return;
     var s = getSelection(), n = s.anchorNode, big = null;
-    for (; n && n !== ed; n = n.parentNode) if (n.classList && n.classList.contains('tg')) big = n;
+    for (; n && n !== ed; n = n.parentNode) if (n.classList && (n.classList.contains('tg') || n.classList.contains('z'))) big = n;
     if (!big || big.textContent.split(ZW).join('')) return;
     var br = document.createElement('br'), p = big.parentNode;
     p.replaceChild(br, big);
