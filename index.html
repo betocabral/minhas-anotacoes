@@ -867,10 +867,93 @@ img.fig.f5 { height: 5.2em; }
   q.addEventListener('input', render);
   ttl.addEventListener('input', touch);
   ed.addEventListener('input', touch);
+  /* copiar e colar mantendo a formatação (cores, tamanhos, negrito, figurinhas...) */
+  var OKCLS = /^(tg|z[0-9]|lm[1-3]|lp[1-5]|ck|fig|f[1-5]|box)$/;
+  function limpaHtml(html, interno) {
+    var doc = new DOMParser().parseFromString(html, 'text/html'), out = document.createElement('div');
+    function claro(v, fundo) { /* cores sem efeito vindas de outros lugares (preto, branco, transparente) */
+      if (!v) return true;
+      if (/^(black|white|transparent|inherit|initial|unset|windowtext|window)$/i.test(v)) return true;
+      var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(v);
+      if (!m) return false;
+      if (m[4] !== undefined && +m[4] === 0) return true;
+      var a = +m[1], b = +m[2], c = +m[3];
+      return fundo ? (a > 235 && b > 235 && c > 235) : (Math.max(a, b, c) < 60 || Math.min(a, b, c) > 235);
+    }
+    var TAGS = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', STRIKE: 's', DEL: 's', UL: 'ul', OL: 'ol', LI: 'li', H2: 'h2' };
+    function walk(src, dst) {
+      Array.prototype.forEach.call(src.childNodes, function (n) {
+        if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.data)); return; }
+        if (n.nodeType !== 1) return;
+        var tag = n.nodeName;
+        if (/^(SCRIPT|STYLE|META|LINK|TITLE|NOSCRIPT|HEAD|SVG|IFRAME|BUTTON|INPUT|TEXTAREA|SELECT|CANVAS|VIDEO|AUDIO)$/.test(tag)) return;
+        if (tag === 'BR') { dst.appendChild(document.createElement('br')); return; }
+        if (tag === 'IMG') {
+          if (n.classList.contains('fig') && /^data:image\//.test(n.getAttribute('src') || '')) {
+            var im = document.createElement('img'); im.className = Array.prototype.filter.call(n.classList, function (k) { return OKCLS.test(k); }).join(' ');
+            im.alt = n.alt || ''; im.setAttribute('src', n.getAttribute('src')); im.setAttribute('draggable', 'false'); dst.appendChild(im);
+          }
+          return;
+        }
+        var el = TAGS[tag] ? document.createElement(TAGS[tag]) : /^(DIV|P|H1|H3|H4|H5|H6|BLOCKQUOTE|PRE|TR)$/.test(tag) ? document.createElement('div') : document.createElement('span');
+        var cls = Array.prototype.filter.call(n.classList || [], function (k) { return OKCLS.test(k); }).join(' ');
+        if (cls) el.className = cls;
+        if (n.classList.contains('box')) { el.setAttribute('contenteditable', 'false'); el.setAttribute('data-c', n.getAttribute('data-c') === '1' ? '1' : '0'); }
+        var st = n.style || {};
+        if (st.color && !(!interno && claro(st.color, false))) el.style.color = st.color;
+        if (st.backgroundColor && !(!interno && claro(st.backgroundColor, true))) el.style.backgroundColor = st.backgroundColor;
+        if (st.fontWeight === 'bold' || +st.fontWeight >= 600) el.style.fontWeight = 'bold';
+        if (st.fontStyle === 'italic') el.style.fontStyle = 'italic';
+        var dec = (st.textDecorationLine || st.textDecoration || '');
+        if (/underline/.test(dec) && tag !== 'A') el.style.textDecoration = /line-through/.test(dec) ? 'underline line-through' : 'underline';
+        else if (/line-through/.test(dec)) el.style.textDecoration = 'line-through';
+        walk(n, el);
+        if (el.nodeName === 'SPAN' && !el.attributes.length) while (el.firstChild) dst.appendChild(el.firstChild);
+        else dst.appendChild(el);
+      });
+    }
+    walk(doc.body, out);
+    return out.innerHTML;
+  }
+  function selHtml() {
+    var s = getSelection();
+    if (!s.rangeCount || s.isCollapsed || !ed.contains(s.anchorNode) || !ed.contains(s.focusNode)) return null;
+    var r = s.getRangeAt(0), box = document.createElement('div'); box.appendChild(r.cloneContents());
+    var a = r.commonAncestorContainer; if (a.nodeType === 3) a = a.parentNode;
+    for (; a && a !== ed; a = a.parentNode) { /* o que estava em volta do trecho (negrito, cor...) vai junto */
+      if (/^(B|STRONG|I|EM|U|S|STRIKE|SPAN|FONT)$/.test(a.nodeName)) { var w = a.cloneNode(false); while (box.firstChild) w.appendChild(box.firstChild); box.appendChild(w); }
+    }
+    return box.innerHTML;
+  }
+  function copiar(e, cortar) {
+    var h = selHtml(); if (h === null) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/html', '<meta name="ma-notas">' + h);
+    e.clipboardData.setData('text/plain', getSelection().toString().split(ZW).join(''));
+    if (cortar && editing) { document.execCommand('delete'); }
+  }
+  /* o navegador acrescenta tamanho e fundo "herdados" ao colar: tira, para o texto seguir o tamanho da nota */
+  function tiraSujeira() {
+    var mudou = false;
+    Array.prototype.forEach.call(ed.querySelectorAll('[style]'), function (el) {
+      var st = el.style, antes = el.getAttribute('style');
+      if (st.fontSize) st.fontSize = '';
+      if (st.backgroundColor === 'inherit') st.backgroundColor = '';
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+      if (el.getAttribute('style') !== antes) mudou = true;
+    });
+    if (mudou) { if (cur && hist[hi] && hist[hi].h !== ed.innerHTML) { var tipo = hist[hi].type; hist[hi] = snap(); hist[hi].type = tipo; } touch(); } /* o passo do colar já sai limpo */
+  }
+  ed.addEventListener('copy', function (e) { copiar(e, false); });
+  ed.addEventListener('cut', function (e) { if (editing) copiar(e, true); });
   ed.addEventListener('paste', function (e) {
     e.preventDefault();
     if (!editing) return;
-    var t = (e.clipboardData || window.clipboardData).getData('text/plain');
+    var cd = e.clipboardData || window.clipboardData, t = cd.getData('text/plain'), h = cd.getData('text/html');
+    if (h && t.length < 20000) {
+      var limpo = limpaHtml(h, h.indexOf('ma-notas') > -1);
+      if (/<(b|i|u|s|span|img|ul|ol|li|h2)[ >]|class=/.test(limpo)) { document.execCommand('insertHTML', false, limpo); tiraSujeira(); return; }
+    }
     if (t.length < 5000) { document.execCommand('insertText', false, t); return; }
     pasteBig(t);
   });
