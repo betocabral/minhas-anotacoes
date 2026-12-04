@@ -57,13 +57,14 @@ button:focus-visible, input:focus-visible, .ed:focus-visible { outline: 2px soli
 
 /* topo */
 .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.head .right { display: flex; align-items: center; gap: 10px; }
-.fs { display: flex; align-items: center; background: var(--surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
+.head .right { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; }
+.head .right .count { flex: 1; text-align: center; }
+.fs { display: flex; align-items: center; justify-content: center; align-self: flex-start; background: var(--surface); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); }
 .fs .ib { min-width: 40px; height: 38px; padding: 0 8px; }
 .fs output { font-size: 0.75rem; color: var(--muted); min-width: 2.8em; text-align: center; font-variant-numeric: tabular-nums; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.logo { flex: none; width: 3.75rem; height: 3.75rem; }
-h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size: 2rem; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.logo { flex: none; width: 2.5rem; height: 2.5rem; }
+h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .count { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .search { position: relative; margin-top: 14px; }
 .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
@@ -191,7 +192,11 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 /* visualização */
 .grid.list { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .grid.list .card { min-height: 0; }
-.grid.list .prev, .grid.list .card time, .grid.noprev .prev { display: none; }
+.grid.list .prev, .grid.noprev .prev { display: none; }
+.grid:not(.list) .card time::before { content: 'Editada '; }
+.grid.list .card { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; }
+.grid.list .card h3 { min-width: 0; }
+.grid.list .card time { margin: 0; white-space: nowrap; flex: none; }
 .grid.noprev .card { min-height: 76px; }
 .grid.list.noprev .card { min-height: 0; }
 .grid.nodate .card time { display: none; }
@@ -307,15 +312,10 @@ img.fig.f5 { height: 5.2em; }
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 10.5 3.75 3.75 0 0117.5 18H7z"/></svg>
         <span class="dotst" id="dotst" data-s="off"></span>
       </button>
+      <span class="count" id="count"></span>
       <button class="ib" id="cfgBtn" aria-label="Configurações">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
-      <span class="count" id="count"></span>
-      <div class="fs" role="group" aria-label="Tamanho da letra do app">
-        <button class="ib" data-fs="-1" aria-label="Diminuir letra">A−</button>
-        <output id="fsv" aria-live="polite">100%</output>
-        <button class="ib" data-fs="1" aria-label="Aumentar letra">A+</button>
-      </div>
     </div>
   </div>
   <label class="search">
@@ -370,13 +370,19 @@ img.fig.f5 { height: 5.2em; }
       <option value="za">Nome (Z a A)</option>
       <option value="color">Cor</option>
     </select>
+    <h3>Tamanho da letra do app</h3>
+    <div class="fs" role="group" aria-label="Tamanho da letra do app">
+      <button class="ib" data-fs="-1" aria-label="Diminuir letra">A−</button>
+      <output id="fsv" aria-live="polite">100%</output>
+      <button class="ib" data-fs="1" aria-label="Aumentar letra">A+</button>
+    </div>
     <h3>Tema</h3>
     <div class="seg" data-key="theme"><button data-v="auto">Automático</button><button data-v="light">Claro</button><button data-v="dark">Escuro</button></div>
     <h3>Cor das notas novas</h3>
     <div class="dots" id="defColor"></div>
-    <h3>Outras opções (prévia e data aparecem na grade)</h3>
+    <h3>Outras opções</h3>
     <label class="opt">Mostrar prévia do texto<input type="checkbox" data-key="prev"></label>
-    <label class="opt">Mostrar data<input type="checkbox" data-key="date"></label>
+    <label class="opt">Mostrar data da última edição<input type="checkbox" data-key="date"></label>
     <label class="opt">Confirmar antes de apagar<input type="checkbox" data-key="ask"></label>
     <button class="btn wide" id="trashBtn">Lixeira</button>
     <button class="btn primary wide" id="cfgClose">Fechar</button>
@@ -426,6 +432,9 @@ img.fig.f5 { height: 5.2em; }
       </button>
     </div>
     <div class="tools" id="tools" role="toolbar" aria-label="Formatação">
+      <button class="ib" data-cmd="copyf" aria-label="Copiar com formatação"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
+      <button class="ib" data-cmd="pastef" aria-label="Colar com formatação"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 12h6M9 16h4"/></svg></button>
+      <span class="sep"></span>
       <button class="ib" data-cmd="fig" aria-label="Figurinhas de música e louvor"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5L20 12.5zM20 12.5h-4.5a3 3 0 0 0-3 3V20"/><path d="M10 14V8.5l4-1"/><circle cx="8.6" cy="14" r="1.4" fill="currentColor"/></svg></button>
       <span class="sep"></span>
       <button class="ib" data-cmd="bold" aria-label="Negrito"><b>B</b></button>
@@ -562,7 +571,7 @@ img.fig.f5 { height: 5.2em; }
     })(box.content);
     return box.innerHTML;
   }
-  function fmt(t) { return new Date(t).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', ''); }
+  function fmt(t) { var d = new Date(t), ano = d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''; return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '') + ano + ', ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
 
   /* configurações (por aparelho) */
   var CKEY = 'minhas-anotacoes-cfg';
@@ -619,7 +628,7 @@ img.fig.f5 { height: 5.2em; }
       var h = document.createElement('h3');
       h.textContent = n.t || 'Sem título'; if (!n.t) h.className = 'none';
       var p = document.createElement('div'); p.className = 'prev'; p.innerHTML = preview(n.h); renovarFigs(p);
-      var tm = document.createElement('time'); tm.textContent = fmt(n.u);
+      var tm = document.createElement('time'); tm.textContent = fmt(n.u); tm.title = 'Última edição';
       b.append(h, p, tm);
       b.onclick = function () { openNote(n); };
       grid.appendChild(b);
@@ -925,8 +934,22 @@ img.fig.f5 { height: 5.2em; }
     }
     return box.innerHTML;
   }
+  /* cópia guardada dentro do app: vale para qualquer jeito de colar, mesmo quando o teclado cola só texto */
+  var memCopia = null, CHAVE_COPIA = 'minhas-anotacoes-copia';
+  try { memCopia = JSON.parse(localStorage.getItem(CHAVE_COPIA) || 'null'); } catch (e) {}
+  function norm(t) { return (t || '').split(ZW).join('').replace(/\s+/g, ''); }
+  function guardaCopia(h) {
+    memCopia = { html: h, plain: getSelection().toString() };
+    try { if (h.length < 400000) localStorage.setItem(CHAVE_COPIA, JSON.stringify(memCopia)); else localStorage.removeItem(CHAVE_COPIA); } catch (e) {}
+  }
+  function inserirFormatado(h, interno) {
+    var limpo = limpaHtml(h, interno);
+    if (!/<(b|i|u|s|span|img|ul|ol|li|h2)[ >]|class=/.test(limpo)) return false;
+    document.execCommand('insertHTML', false, limpo); tiraSujeira(); return true;
+  }
   function copiar(e, cortar) {
     var h = selHtml(); if (h === null) return;
+    guardaCopia(h);
     e.preventDefault();
     e.clipboardData.setData('text/html', '<meta name="ma-notas">' + h);
     e.clipboardData.setData('text/plain', getSelection().toString().split(ZW).join(''));
@@ -946,14 +969,19 @@ img.fig.f5 { height: 5.2em; }
   }
   ed.addEventListener('copy', function (e) { copiar(e, false); });
   ed.addEventListener('cut', function (e) { if (editing) copiar(e, true); });
+  /* teclados que colam só texto: se o texto é o da cópia feita aqui, entra com a formatação */
+  ed.addEventListener('beforeinput', function (e) {
+    if (!editing || !memCopia || !e.cancelable || !/^(insertFromPaste|insertText|insertReplacementText)$/.test(e.inputType)) return;
+    var d = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+    if (!d || d.length < (e.inputType === 'insertFromPaste' ? 2 : 6) || norm(d) !== norm(memCopia.plain)) return;
+    e.preventDefault(); inserirFormatado(memCopia.html, true);
+  });
   ed.addEventListener('paste', function (e) {
     e.preventDefault();
     if (!editing) return;
     var cd = e.clipboardData || window.clipboardData, t = cd.getData('text/plain'), h = cd.getData('text/html');
-    if (h && t.length < 20000) {
-      var limpo = limpaHtml(h, h.indexOf('ma-notas') > -1);
-      if (/<(b|i|u|s|span|img|ul|ol|li|h2)[ >]|class=/.test(limpo)) { document.execCommand('insertHTML', false, limpo); tiraSujeira(); return; }
-    }
+    if (h && t.length < 20000 && inserirFormatado(h, h.indexOf('ma-notas') > -1)) return;
+    if (memCopia && norm(t) && norm(t) === norm(memCopia.plain) && inserirFormatado(memCopia.html, true)) return;
     if (t.length < 5000) { document.execCommand('insertText', false, t); return; }
     pasteBig(t);
   });
@@ -1072,6 +1100,32 @@ img.fig.f5 { height: 5.2em; }
     var b = e.target.closest('[data-cmd]'); if (!b) return;
     var c = b.getAttribute('data-cmd');
     if (c === 'fore' || c === 'hilite') { openPop(c); return; }
+    if (c === 'copyf') {
+      focusEd(); var h = selHtml();
+      if (h === null) { hintPop('Selecione primeiro o texto que quer copiar.'); return; }
+      guardaCopia(h);
+      try { document.execCommand('copy'); } catch (er) {}
+      hintPop('Copiado com a formatação. Toque em colar onde quiser.'); return;
+    }
+    if (c === 'pastef') {
+      focusEd();
+      var usa = function (h, t) {
+        focusEd();
+        if (h && inserirFormatado(h, h.indexOf('ma-notas') > -1)) return;
+        if (memCopia && (!t || norm(t) === norm(memCopia.plain)) && inserirFormatado(memCopia.html, true)) return;
+        if (t) document.execCommand('insertText', false, t); else hintPop('Nada para colar. Copie um texto primeiro.');
+      };
+      var cb = navigator.clipboard;
+      if (cb && cb.read) {
+        cb.read().then(function (its) {
+          var it = its[0], tipos = it ? it.types : [], h = '', t = '';
+          var lerH = tipos.indexOf('text/html') > -1 ? it.getType('text/html').then(function (b) { return b.text(); }) : Promise.resolve('');
+          var lerT = tipos.indexOf('text/plain') > -1 ? it.getType('text/plain').then(function (b) { return b.text(); }) : Promise.resolve('');
+          return Promise.all([lerH, lerT]).then(function (r) { usa(r[0], r[1]); });
+        }).catch(function () { usa('', ''); });
+      } else usa('', '');
+      return;
+    }
     if (c === 'fig') { focusEd(); if (popKind === 'fig') closePop(); else openFigs(); return; }
     closePop(); focusEd();
     if (c === 'h2') {
@@ -1173,15 +1227,30 @@ img.fig.f5 { height: 5.2em; }
     '<text x="46" y="47" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic" font-size="29" textLength="122" lengthAdjust="spacingAndGlyphs" fill="' + K + '">EKBALLO</text>' +
     L('M50 57.5L160 54', K, 5) + L('M50 57.5L160 54', OURO, 2.6) + P('M171 53.5l-15-6 3 6.5-2 6.5z', OURO) +
     P('M57 57l-10-6h-6l7 6.5-6 6.5h6z', OURO);
+  /* cone de festa com confetes */
+  var FESTA = L('M30 21c4-3 3-8 8-9M44 33c4-1 8 1 11-3M33 9c1-3 4-4 6-3', '#6f7078', 1.4) +
+    P('M6 58L19 22Q21 18 25 21L43 39Q46 43 42 45z', '#d9a94f') +
+    L('M13 41l14-6M10 49l23-9', '#b5503c', 3.2) +
+    E(32, 30, 6.5, 12.5, '#f3e3b0', ' transform="rotate(-45 32 30)"') + L('M27.5 25.5l9 9', '#9a7a35', 1.2) +
+    '<rect x="47" y="8" width="7" height="3.5" rx="1" fill="#b5503c" stroke="' + K + '" stroke-width="1" transform="rotate(35 50 10)"/>' +
+    '<rect x="40" y="6" width="6" height="3" rx="1" fill="#5f7390" stroke="' + K + '" stroke-width="1" transform="rotate(-25 43 7)"/>' +
+    '<rect x="55" y="22" width="6" height="3" rx="1" fill="#d9a94f" stroke="' + K + '" stroke-width="1" transform="rotate(60 58 23)"/>' +
+    '<rect x="26" y="8" width="6" height="3" rx="1" fill="#52726d" stroke="' + K + '" stroke-width="1" transform="rotate(70 29 9)"/>' +
+    '<rect x="53" y="38" width="6" height="3" rx="1" fill="#b5503c" stroke="' + K + '" stroke-width="1" transform="rotate(-40 56 39)"/>' +
+    E(58, 12, 2.6, 2.6, '#52726d') + E(48, 22, 2.4, 2.4, '#8d7077') + E(36, 17, 2.2, 2.2, '#d9a94f') + E(57, 31, 2.2, 2.2, '#5f7390') + E(18, 10, 2.4, 2.4, '#b5503c') + E(8, 24, 2.2, 2.2, '#5f7390') + E(49, 48, 2.4, 2.4, '#d9a94f');
   var FIGS = [
     ['Início'].concat(selo('Início', '#44536b')),
     ['1ª Parte'].concat(selo('1ª Parte', '#44536b')),
     ['2ª Parte'].concat(selo('2ª Parte', '#44536b')),
     ['Passagem'].concat(selo('Passagem', '#44536b')),
+    ['Pré-refrão'].concat(selo('Pré-refrão', '#44536b')),
     ['Refrão'].concat(selo('Refrão', '#44536b')),
     ['Ponte'].concat(selo('Ponte', '#44536b')),
     ['Interlúdio'].concat(selo('Interlúdio', '#44536b')),
     ['Solo'].concat(selo('Solo', '#44536b')),
+    ['Improviso'].concat(selo('Improviso', '#44536b')),
+    ['Coral'].concat(selo('Coral', '#44536b')),
+    ['Fim'].concat(selo('Fim', '#44536b')),
     ['Volta ao início'].concat(selo('Volta ao início', '#44536b', true)),
     ['Louvor Ekballo', EKBALLO, 172, [0, 66], 'f3'],
     ['Logo da igreja', LOGO],
@@ -1211,8 +1280,10 @@ img.fig.f5 { height: 5.2em; }
     ['Pomba', P('M6 33c6-1 9-4 11-8 3-6 12-6 15 0l2 4C36 16 45 7 59 5c0 7-2 11-6 13 2 1 4 1 6 0-2 7-6 10-11 11 2 1 4 2 7 1-4 8-11 12-19 13l-8 13c-1-5-1-8 1-11-9-1-14-5-16-11z', '#fff') + '<circle cx="19" cy="27" r="2" fill="' + K + '"/>' + P('M7 33l-5 1 6 3z', '#bfa56a') + L('M3 40c3 5 7 9 12 11M8 47l-5 2M12 50l-1 6', '#68806a', 2.5)],
     ['Chama', P('M33 3c2 12 20 19 20 37 0 13-9 22-21 22S11 53 11 41c0-8 4-14 9-18 0 5 2 8 5 9-2-13 2-23 8-29z', '#b5714c') + P('M32 30c1 8 11 10 11 20 0 6-5 10-11 10s-11-4-11-10c0-7 8-11 11-20z', '#dcc084')],
     ['Coroa', P('M8 20l12 12 12-21 12 21 12-12-5 31H13z', '#cfb36f') + R(12, 48, 40, 9, 3, '#a98f55') + E(8, 18, 4, 4, '#9c5a63') + E(32, 10, 4, 4, '#5f7390') + E(56, 18, 4, 4, '#9c5a63') + E(32, 39, 4.5, 5.5, '#8e4a52')],
+    ['Festa', FESTA],
     ['Explosão', EXPLOSAO],
     ['Arco e flecha', ARCO],
+    ['Dízimos e Ofertas'].concat(selo('Dízimos e Ofertas', '#75664a')),
     ['Aleluia'].concat(selo('Aleluia!', '#5f5c75')),
     ['Glória a Deus'].concat(selo('Glória a Deus', '#96704f')),
     ['Louvor'].concat(selo('Louvor', '#52726d')),
@@ -1220,7 +1291,7 @@ img.fig.f5 { height: 5.2em; }
     ['Amém'].concat(selo('Amém', '#52627f'))
   ];
   /* título que aparece no painel antes de cada grupo (pelo nome da primeira figurinha) */
-  var GRUPOS = { 'Início': 'Partes da música', 'Louvor Ekballo': 'Ministério e igreja', 'Violão': 'Instrumentos', 'Microfone': 'Microfones', 'Fones de ouvido': 'Música', 'Cruz': 'Louvor e símbolos', 'Aleluia': 'Palavras' };
+  var GRUPOS = { 'Início': 'Partes da música', 'Louvor Ekballo': 'Ministério e igreja', 'Violão': 'Instrumentos', 'Microfone': 'Microfones', 'Fones de ouvido': 'Música', 'Cruz': 'Louvor e símbolos', 'Dízimos e Ofertas': 'Palavras' };
   function figSrc(f) { return f.src || (f.src = figDraw(f)); }
   function figDraw(f) {
     if (f[1].indexOf('data:') === 0) return f[1]; /* imagem pronta */
