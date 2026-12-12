@@ -2669,5 +2669,17 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   window.addEventListener('pageshow', function () { exiting = false; if (on()) sync(false); });
 })();
 </script>
+<script>
+/* Service worker: é o que faz o Chrome do Android reconhecer o app como
+   instalável. Caminho relativo: funciona na subpasta do GitHub Pages
+   (/minhas-anotacoes/). Dentro de iframe (prévia) não registra. */
+if ('serviceWorker' in navigator && window.top === window.self) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.update) reg.update().catch(function () {});
+    }).catch(function () {});
+  });
+}
+</script>
 
 </html>
