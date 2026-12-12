@@ -4,21 +4,21 @@
    Estratégia: rede primeiro para a página e o manifest (atualizações chegam
    sozinhas ao abrir o app com internet); cache primeiro para ícones/assets.
    Chamadas para outros domínios (Google Drive, login, fontes) passam direto. */
-var CACHE = 'minhas-anotacoes-v1';
+var CACHE = 'minhas-anotacoes-v2';
 var SHELL = [
   './',
   './index.html',
-  './assets/manifest.webmanifest',
-  './assets/icon-48.png',
-  './assets/icon-72.png',
-  './assets/icon-96.png',
-  './assets/icon-144.png',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './assets/icon-maskable-512.png',
-  './assets/apple-touch-icon.png',
-  './assets/favicon-32.png',
-  './assets/favicon-16.png'
+  './manifest.webmanifest',
+  './icon-48.png',
+  './icon-72.png',
+  './icon-96.png',
+  './icon-144.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png',
+  './favicon-16.png'
 ];
 
 self.addEventListener('install', function (event) {
