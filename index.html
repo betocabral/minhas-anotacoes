@@ -348,6 +348,8 @@ img.fig.f5 { height: 5.2em; }
 .badge svg { width: 15px; height: 15px; flex: none; }
 .grid.list .badge { flex: none; }
 .ib.shared { color: var(--accent); }
+#fmtBtn { position: relative; }
+#fmtBtn.hasfmt::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(127,127,127,.3); }
 .sharebar, .sharewarn {
   display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 8px 11px; border-radius: 12px;
   background: var(--surface); color: var(--fg); font-size: 0.8125rem; line-height: 1.35;
@@ -554,6 +556,26 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   </div>
 </div>
 
+<div class="sheet" id="fmt" hidden>
+  <div class="sheet-in" role="dialog" aria-label="Formatação da nota">
+    <div id="fmtMain">
+      <h2>Formatação da nota</h2>
+      <p class="st" id="fmtSt"></p>
+      <button class="btn primary wide" id="fmtPaste" hidden>Colar formatação nesta nota</button>
+      <button class="btn wide" id="fmtCopy">Copiar formatação desta nota</button>
+      <div class="row"><button class="btn primary" id="fmtClose">Fechar</button></div>
+    </div>
+    <div id="fmtConfirm" hidden>
+      <h2>Colar formatação?</h2>
+      <p class="st" id="fmtConfirmTxt"></p>
+      <div class="row">
+        <button class="btn" id="fmtCancel">Cancelar</button>
+        <button class="btn primary" id="fmtApply">Aplicar formatação</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <section class="editor" id="editor" hidden aria-label="Editor de nota">
   <div class="ed-in">
     <div class="top">
@@ -572,6 +594,9 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       </button>
       <button class="ib" id="shareBtn" aria-label="Compartilhar nota">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.3.2 3.7 1.6 4.2 4.3"/></svg>
+      </button>
+      <button class="ib" id="fmtBtn" aria-label="Copiar ou colar formatação" title="Copiar ou colar formatação">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="6" rx="1.5"/><path d="M16 6h3v5h-7v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg>
       </button>
       <button class="ib" id="ncolor" aria-label="Cor da nota">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
@@ -596,7 +621,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 
 <script>
 (function () {
-  var APP_VERSION = '1.0'; /* versão do app: subir a cada atualização */
+  var APP_VERSION = '1.1'; /* versão do app: subir a cada atualização */
   document.getElementById('appVersion').textContent = 'Versão ' + APP_VERSION;
   var KEY = 'notas-coloridas-v1';
   var COLORS = ['Amarelo', 'Laranja', 'Vermelho', 'Rosa', 'Verde', 'Azul', 'Roxo', 'Cinza', 'Branco', 'Creme', 'Pêssego', 'Coral', 'Lima', 'Menta', 'Turquesa', 'Azul forte', 'Lilás', 'Magenta', 'Bege', 'Azul acinzentado', 'Grafite', 'Azul noite', 'Verde escuro', 'Vinho', 'Preto'];
@@ -774,7 +799,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   function paintPin() { var b = $('#pinBtn'); b.classList.toggle('on', !!cur.p); b.setAttribute('aria-pressed', cur.p ? 'true' : 'false'); b.setAttribute('aria-label', cur.p ? 'Desafixar do topo' : 'Fixar no topo'); }
   $('#pinBtn').onclick = function () { if (!cur) return; closePop(); cur.p = cur.p ? 0 : 1; cur.pa = Date.now(); paintPin(); save(); render(); scheduleSync(); };
   function openNote(n, isNew) {
-    cur = n; paintPin(); paintShareBtn(); paintShareBar(); hideShareWarn(); ttl.value = n.t; ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML; updateEmpty(); paint();
+    cur = n; paintPin(); paintShareBtn(); paintShareBar(); paintFmtBtn(); hideShareWarn(); ttl.value = n.t; ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML; updateEmpty(); paint();
     hist = [snap()]; hi = 0; paintHist();
     when.textContent = fmt(n.u); pushView(); homeY = window.scrollY; edEl.hidden = false; document.body.classList.add('note-open'); window.scrollTo(0, 0); closePop(); disarm(); setEditing(!!isNew);
     try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
@@ -899,7 +924,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     clearTimeout(saveT); save(); cur = null; hideEditor(); render(); scheduleSync();
   }
   function disarm() { delArmed = false; clearTimeout(delT); del.lastChild.nodeType === 3 && del.removeChild(del.lastChild); del.setAttribute('aria-label', 'Excluir nota'); }
-  var toast = $('#toast'), toastT = null, lastId = null;
+  var toast = $('#toast'), toastT = null, lastId = null, toastAction = null;
   del.onclick = function () {
     if (cfg.ask && !delArmed) {
       delArmed = true; del.appendChild(document.createTextNode(' Confirmar')); del.setAttribute('aria-label', 'Confirmar exclusão');
@@ -908,7 +933,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     flush(); clearTimeout(saveT);
     var blank = !cur.t.trim() && !plain(cur.h) && !/class="(ck|fig)\b/.test(cur.h);
     if (blank) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
-    else { cur.x = cur.u = Date.now(); lastId = cur.id; toast.querySelector('span').textContent = cur.sh && cur.sh.role !== 'owner' ? 'Nota compartilhada movida para a sua lixeira (os outros continuam com ela)' : 'Nota movida para a lixeira'; $('#undo').hidden = false; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 6000); }
+    else { cur.x = cur.u = Date.now(); lastId = cur.id; toast.querySelector('span').textContent = cur.sh && cur.sh.role !== 'owner' ? 'Nota compartilhada movida para a sua lixeira (os outros continuam com ela)' : 'Nota movida para a lixeira'; $('#undo').hidden = false; $('#undo').textContent = 'Desfazer'; toastAction = null; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 6000); }
     cur = null; disarm(); save(); scheduleSync(); popQuiet(); hideEditor(); render();
   };
   function byId(id) { return notes.filter(function (n) { return n.id === id; })[0]; }
@@ -922,7 +947,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     notes = notes.filter(function (n) { return ids.indexOf(n.id) < 0; });
     save(); render(); scheduleSync();
   }
-  $('#undo').onclick = function () { toast.hidden = true; restore(lastId); };
+  $('#undo').onclick = function () { toast.hidden = true; var fn = toastAction; toastAction = null; if (fn) fn(); else restore(lastId); };
   /* botões que apagam de vez pedem sempre um segundo toque */
   function twice(b, label, fn) {
     var t = null;
@@ -1353,6 +1378,265 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     }
     touch(); refreshState();
   });
+  /* ---------- copiar e colar a formatação da nota inteira ----------
+     "Copiar formatação" guarda o estilo completo da nota (fundo, e linha a
+     linha: alinhamento, espaçamento e as cores/estilos das letras).
+     "Colar formatação" aplica esse estilo na nota aberta, uma a uma, sem
+     trocar o texto, a lista de tarefas nem as figurinhas dela. Linhas a
+     mais no destino seguem o estilo da última linha da origem. */
+  var FMTKEY = 'minhas-anotacoes-formato', fmtCopy = null;
+  try {
+    var fc0 = JSON.parse(localStorage.getItem(FMTKEY) || 'null');
+    if (fc0 && Array.isArray(fc0.lines) && typeof fc0.c === 'number') fmtCopy = fc0;
+  } catch (e) {}
+  var DEFST = { color: '', bg: '', font: '', bold: false, italic: false, under: false, strike: false, tg: false, z: 2 };
+  function fmtName() { return fmtCopy && fmtCopy.fromTitle ? fmtCopy.fromTitle : 'Sem título'; }
+  function paintFmtBtn() { var b = $('#fmtBtn'); if (b) b.classList.toggle('hasfmt', !!(fmtCopy && cur && fmtCopy.fromId !== cur.id)); }
+  function leafLines(box) {
+    toLines(box);
+    return Array.prototype.filter.call(box.querySelectorAll('div,h2,p,li,blockquote'), function (el) {
+      return !el.querySelector('div,h2,p,li,blockquote');
+    });
+  }
+  function styleKey(st) {
+    return [st.color, st.bg, st.font, st.bold ? 1 : 0, st.italic ? 1 : 0, st.under ? 1 : 0, st.strike ? 1 : 0, st.tg ? 1 : 0, st.z].join('|');
+  }
+  /* estilo que vale para um trecho: o mais perto do texto ganha */
+  function styleOfText(node, line) {
+    var st = { color: '', bg: '', font: '', bold: false, italic: false, under: false, strike: false, tg: false, z: 2 }, seen = {};
+    for (var el = node.parentNode; el; el = el.parentNode) {
+      if (el.nodeType === 1) {
+        var s = el.style || {};
+        if (!seen.color && s.color) { st.color = s.color === 'inherit' ? '' : s.color; seen.color = 1; }
+        if (!seen.color && el.nodeName === 'FONT' && el.getAttribute('color')) { st.color = el.getAttribute('color'); seen.color = 1; }
+        if (!seen.bg && s.backgroundColor) { st.bg = (s.backgroundColor === 'transparent' || s.backgroundColor === 'inherit') ? '' : s.backgroundColor; seen.bg = 1; }
+        if (!seen.font && s.fontFamily) { st.font = s.fontFamily.replace(/["']/g, '').split(',')[0].trim(); seen.font = 1; }
+        if (!seen.font && el.nodeName === 'FONT' && el.getAttribute('face')) { st.font = el.getAttribute('face').split(',')[0].trim(); seen.font = 1; }
+        if (!seen.weight && s.fontWeight) { st.bold = s.fontWeight === 'bold' || +s.fontWeight >= 600; seen.weight = 1; }
+        if (!seen.weight && /^(B|STRONG)$/.test(el.nodeName)) { st.bold = true; seen.weight = 1; }
+        if (!seen.fstyle && s.fontStyle) { st.italic = s.fontStyle === 'italic'; seen.fstyle = 1; }
+        if (!seen.fstyle && /^(I|EM)$/.test(el.nodeName)) { st.italic = true; seen.fstyle = 1; }
+        var dec = s.textDecorationLine || s.textDecoration || '';
+        if (/underline/.test(dec) || el.nodeName === 'U') st.under = true;
+        if (/line-through/.test(dec) || /^(S|STRIKE|DEL)$/.test(el.nodeName)) st.strike = true;
+        if (el.classList) {
+          if (el.classList.contains('tg')) st.tg = true;
+          if (!seen.z && el.classList.contains('z')) {
+            var m = /(?:^|\s)z([0-8])(?:\s|$)/.exec(el.className || '');
+            if (m) { st.z = +m[1]; seen.z = 1; }
+          }
+        }
+      }
+      if (el === line) break;
+    }
+    return st;
+  }
+  function extractFormat(n) {
+    var box = document.createElement('div'); box.innerHTML = n.h || '';
+    var lines = leafLines(box).map(function (line) {
+      var runs = [], w = document.createTreeWalker(line, NodeFilter.SHOW_TEXT), node;
+      while ((node = w.nextNode())) {
+        if (node.parentNode && node.parentNode.classList && node.parentNode.classList.contains('box')) continue;
+        var txt = node.data.split(ZW).join('');
+        if (!txt) continue;
+        var st = styleOfText(node, line), key = styleKey(st);
+        var words = (txt.trim().match(/\S+/g) || []).length, last = runs[runs.length - 1];
+        if (last && last.key === key) { last.words += words; last.chars += txt.length; }
+        else runs.push({ key: key, st: st, words: words, chars: txt.length });
+      }
+      var fig = line.querySelector('img.fig'), figSize = null;
+      if (fig) { var fm = /(?:^|\s)(f[1-5])(?:\s|$)/.exec(fig.className || ''); figSize = fm ? fm[1] : ''; }
+      var align = '';
+      for (var el = line; el && el !== box; el = el.parentNode) if (el.style && el.style.textAlign) { align = el.style.textAlign; break; }
+      if (!/^(left|center|right|justify)$/.test(align)) align = '';
+      return { tag: line.nodeName.toLowerCase(), align: align, spacing: levelOf(line), figSize: figSize, runs: runs };
+    });
+    return { v: 1, fromId: n.id, fromTitle: n.t || '', c: n.c, lines: lines, at: Date.now() };
+  }
+  function srcLineFor(i) {
+    var lines = fmtCopy.lines;
+    if (!lines.length) return { tag: 'div', align: '', spacing: 3, figSize: null, runs: [] };
+    return lines[Math.min(i, lines.length - 1)];
+  }
+  /* linha em branco na origem não apaga as cores: vale a última linha com texto */
+  function textLineFor(i) {
+    var lines = fmtCopy.lines;
+    if (!lines.length) return srcLineFor(i);
+    var j = Math.min(i, lines.length - 1), k;
+    if (lines[j].runs && lines[j].runs.length) return lines[j];
+    for (k = j - 1; k >= 0; k--) if (lines[k].runs && lines[k].runs.length) return lines[k];
+    for (k = j + 1; k < lines.length; k++) if (lines[k].runs && lines[k].runs.length) return lines[k];
+    return lines[j];
+  }
+  function safeColor(v) { return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|[a-z]+)$/i.test(v || '') ? v : ''; }
+  function wrapRun(text, st) {
+    var node = document.createTextNode(text), el;
+    if (st.strike) { el = document.createElement('s'); el.appendChild(node); node = el; }
+    if (st.under) { el = document.createElement('u'); el.appendChild(node); node = el; }
+    if (st.italic) { el = document.createElement('i'); el.appendChild(node); node = el; }
+    if (st.bold) { el = document.createElement('b'); el.appendChild(node); node = el; }
+    var cls = [];
+    if (st.tg) cls.push('tg');
+    if (st.z >= 0 && st.z <= 8 && st.z !== 2) cls.push('z', 'z' + st.z);
+    var color = safeColor(st.color), bg = safeColor(st.bg), font = /^[A-Za-z][A-Za-z ]*$/.test(st.font || '') ? st.font : '';
+    if (cls.length || color || bg || font) {
+      el = document.createElement('span');
+      if (cls.length) el.className = cls.join(' ');
+      if (color) el.style.color = color;
+      if (bg) el.style.backgroundColor = bg;
+      if (font) el.style.fontFamily = font;
+      el.appendChild(node); node = el;
+    }
+    return node;
+  }
+  /* qual trecho da origem corresponde a esta posição da linha (por palavras) */
+  function runStyleAt(runs, frac) {
+    if (!runs || !runs.length) return null;
+    var totalW = 0, totalC = 0;
+    runs.forEach(function (r) { totalW += r.words || 0; totalC += r.chars || 0; });
+    var useW = totalW > 0, total = useW ? totalW : totalC, acc = 0;
+    if (!total) return runs[runs.length - 1].st;
+    for (var i = 0; i < runs.length; i++) {
+      acc += useW ? runs[i].words : runs[i].chars;
+      if (frac <= acc / total) return runs[i].st;
+    }
+    return runs[runs.length - 1].st;
+  }
+  /* troca só o visual da linha: texto, caixinha da tarefa e figurinhas ficam */
+  function rebuildLine(line, src, textSrc) {
+    var items = [];
+    (function walk(el) {
+      Array.prototype.forEach.call(el.childNodes, function (ch) {
+        if (ch.nodeType === 3) { if (ch.data) items.push({ t: 'text', v: ch.data }); }
+        else if (ch.nodeType === 1) {
+          if (ch.classList && ch.classList.contains('box')) return;
+          if (ch.nodeName === 'IMG') { items.push({ t: 'fig', el: ch }); return; }
+          if (ch.nodeName === 'BR') { items.push({ t: 'br' }); return; }
+          walk(ch);
+        }
+      });
+    })(line);
+    var tokens = [];
+    items.forEach(function (it) {
+      if (it.t !== 'text') { tokens.push(it); return; }
+      it.v.split(/(\s+)/).forEach(function (part) {
+        if (part) tokens.push({ t: 'text', v: part, word: !!part.split(ZW).join('').trim() });
+      });
+    });
+    var totalWords = tokens.filter(function (t) { return t.word; }).length, wi = 0, lastSt = null, firstSt = null;
+    tokens.forEach(function (tok) {
+      if (tok.t !== 'text') return;
+      if (tok.word) { tok.st = runStyleAt(textSrc.runs, totalWords ? (wi + 0.5) / totalWords : 0); wi++; lastSt = tok.st; if (!firstSt) firstSt = tok.st; }
+      else tok.st = lastSt;
+    });
+    tokens.forEach(function (tok) { if (tok.t === 'text' && !tok.st) tok.st = firstSt; });
+    function adj(st) {
+      st = st || DEFST;
+      var o = { color: st.color, bg: st.bg, font: st.font, bold: st.bold, italic: st.italic, under: st.under, strike: st.strike, tg: st.tg, z: st.z };
+      if (src.tag === 'h2' && line.nodeName !== 'H2') o.tg = true; /* título vira texto grande onde não dá para virar título */
+      if (src.tag === 'blockquote' && line.nodeName !== 'BLOCKQUOTE') o.italic = true;
+      return o;
+    }
+    var boxNode = line.querySelector('.box');
+    while (line.firstChild) line.removeChild(line.firstChild);
+    if (boxNode) line.appendChild(boxNode);
+    var buf = '', bufKey = null, bufSt = null;
+    function flushBuf() { if (buf) { line.appendChild(wrapRun(buf, adj(bufSt))); buf = ''; bufKey = null; bufSt = null; } }
+    tokens.forEach(function (tok) {
+      if (tok.t === 'fig') {
+        flushBuf();
+        if (src.figSize !== null && src.figSize !== undefined && tok.el.classList.contains('fig')) tok.el.className = 'fig' + (src.figSize ? ' ' + src.figSize : '');
+        line.appendChild(tok.el); return;
+      }
+      if (tok.t === 'br') { flushBuf(); line.appendChild(document.createElement('br')); return; }
+      var key = styleKey(adj(tok.st));
+      if (buf && key !== bufKey) flushBuf();
+      buf += tok.v; bufKey = key; bufSt = tok.st;
+    });
+    flushBuf();
+    if (!line.firstChild || (boxNode && line.childNodes.length === 1)) line.appendChild(document.createElement('br'));
+  }
+  function applyFormatToHtml(html) {
+    var box = document.createElement('div'); box.innerHTML = html || '';
+    leafLines(box).forEach(function (line, i) {
+      var src = srcLineFor(i), textSrc = textLineFor(i), curLine = line;
+      var isCk = line.classList && line.classList.contains('ck');
+      if (line.nodeName !== 'LI' && !isCk) {
+        var want = src.tag === 'h2' ? 'H2' : src.tag === 'blockquote' ? 'BLOCKQUOTE' : 'DIV';
+        if (line.nodeName !== want) {
+          var nl = document.createElement(want);
+          while (line.firstChild) nl.appendChild(line.firstChild);
+          line.parentNode.replaceChild(nl, line); curLine = nl;
+        }
+      }
+      curLine.removeAttribute('style');
+      if (src.align) curLine.style.textAlign = src.align;
+      setLevel(curLine, typeof src.spacing === 'number' ? src.spacing : 3);
+      rebuildLine(curLine, src, textSrc);
+    });
+    return box.innerHTML;
+  }
+  function undoFormat(before) {
+    var n = byId(before.id); if (!n) return;
+    n.h = before.h; n.c = before.c; n.u = Date.now();
+    if (cur === n) {
+      ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML;
+      paint(); updateEmpty(); when.textContent = fmt(n.u); record();
+      if (editing) putCaret(null);
+    }
+    save(); render(); scheduleSync();
+    showToast('Formatação anterior restaurada.');
+  }
+  function applyFormat() {
+    if (!cur || !fmtCopy || !canEditNote(cur)) return;
+    flush();
+    var before = { id: cur.id, h: cur.h, c: cur.c }, from = fmtName();
+    cur.h = applyFormatToHtml(cur.h);
+    cur.c = fmtCopy.c; cur.u = Date.now();
+    ed.innerHTML = cur.h; if (renovarFigs(ed)) cur.h = ed.innerHTML;
+    paint(); updateEmpty(); when.textContent = fmt(cur.u);
+    record(); /* o desfazer do editor também volta */
+    if (editing) putCaret(null);
+    save(); render(); scheduleSync(); paintFmtBtn();
+    showToast('Formatação de “' + from + '” aplicada nesta nota.', 'Desfazer', function () { undoFormat(before); });
+  }
+  var fmtEl = $('#fmt');
+  function paintFmt() {
+    var paste = $('#fmtPaste'), copy = $('#fmtCopy'), st = $('#fmtSt');
+    $('#fmtMain').hidden = false; $('#fmtConfirm').hidden = true;
+    if (fmtCopy) {
+      st.textContent = 'Formatação copiada de “' + fmtName() + '”. Abra outra nota e cole nela, uma a uma. A cópia fica guardada mesmo fechando o app, até você copiar outra.';
+      paste.hidden = false;
+      var same = cur && fmtCopy.fromId === cur.id, ro = cur && !canEditNote(cur);
+      paste.disabled = !!(same || ro);
+      paste.textContent = same ? 'Esta é a nota de origem' : ro ? 'Nota somente leitura' : 'Colar formatação nesta nota';
+      copy.className = 'btn wide';
+    } else {
+      st.textContent = 'Copie a formatação completa desta nota — cor de fundo, cores das letras, fonte, tamanho, espaçamento e alinhamento — e depois cole em outra nota, uma a uma, sem trocar o texto dela.';
+      paste.hidden = true; copy.className = 'btn primary wide';
+    }
+    copy.textContent = 'Copiar formatação desta nota';
+  }
+  $('#fmtBtn').onclick = function () { if (!cur) return; closePop(); paintFmt(); pushView(); fmtEl.hidden = false; };
+  fmtEl.addEventListener('click', function (e) { if (e.target === fmtEl) goBack(); });
+  $('#fmtClose').onclick = goBack;
+  $('#fmtCopy').onclick = function () {
+    if (!cur) return;
+    flush();
+    fmtCopy = extractFormat(cur);
+    try { localStorage.setItem(FMTKEY, JSON.stringify(fmtCopy)); } catch (e) {}
+    var name = cur.t || 'Sem título';
+    paintFmtBtn(); goBack();
+    showToast('Formatação de “' + name + '” copiada. Abra outra nota, toque no rolinho e em “Colar formatação”.');
+  };
+  $('#fmtPaste').onclick = function () {
+    if (!cur || !fmtCopy || !canEditNote(cur) || fmtCopy.fromId === cur.id) return;
+    $('#fmtConfirmTxt').textContent = 'Aplicar a formatação de “' + fmtName() + '” nesta nota (“' + (cur.t || 'Sem título') + '”)? O texto, a lista de tarefas e as figurinhas continuam os mesmos — muda só o visual: fundo, cores das letras, fonte, tamanho, espaçamento e alinhamento. Dá para desfazer depois.';
+    $('#fmtMain').hidden = true; $('#fmtConfirm').hidden = false;
+  };
+  $('#fmtCancel').onclick = paintFmt;
+  $('#fmtApply').onclick = function () { applyFormat(); goBack(); };
+
   /* ---------- figurinhas ---------- */
   /* figurinhas desenhadas para o app (quadro de 64 x 64) */
   var K = '#2a2a2f';
@@ -1844,7 +2128,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   var pushed = 0, quiet = 0;
   function pushView() { try { history.pushState({ v: 1 }, ''); pushed++; } catch (e) {} }
   function popQuiet() { if (pushed > 0) { pushed--; quiet++; try { history.back(); } catch (e) { quiet--; } } }
-  function topPanel() { return [$('#join'), $('#share'), $('#trash'), $('#cfg'), $('#sheet')].filter(function (el) { return !el.hidden; })[0]; }
+  function topPanel() { return [$('#fmt'), $('#join'), $('#share'), $('#trash'), $('#cfg'), $('#sheet')].filter(function (el) { return !el.hidden; })[0]; }
   function closeTop() { var el = topPanel(); if (el) el.hidden = true; else if (cur) closeNote(); }
   function goBack() {
     if (pushed > 0) { try { history.back(); return; } catch (e) {} }
@@ -2153,10 +2437,12 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     toks = toks.filter(function (t) { return /[0-9_-]/.test(t); }).sort(function (a, b) { return b.length - a.length; });
     return toks[0] || '';
   }
-  function showToast(msg) {
+  function showToast(msg, label, fn) {
     toast.querySelector('span').textContent = msg;
-    $('#undo').hidden = true; toast.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 5000);
+    var u = $('#undo');
+    u.hidden = !fn; u.textContent = label || 'Desfazer'; toastAction = fn || null;
+    toast.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; toastAction = null; }, fn ? 8000 : 5000);
   }
   function paintShareBtn() {
     var b = $('#shareBtn'), sh = cur && cur.sh;
