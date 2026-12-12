@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#2f5bea">
 <meta name="color-scheme" content="light dark">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icone-192.png">
-<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anotações">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>[hidden]{display:none!important}html{color-scheme:light dark}</style>
 <title>Minhas Anotações</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -15,32 +20,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: grade de notas coloridas estilo post-it, editor em tela cheia com barra de formatação logo abaixo do topo. */
+/* Layout: grade de notas coloridas estilo post-it, editor em tela cheia com a barra de formatação embaixo do editor. */
 :root {
   --bg: #f3f4f7; --surface: #ffffff; --fg: #1b1d23; --muted: #656a76; --line: #d9dce3;
-  --accent: #2f5bea; --on-accent: #ffffff; --danger: #c93a3a;
-  --n0: #fff0a6; --n1: #ffd8ae; --n2: #ffc8cb; --n3: #ffd0e6;
-  --n4: #cdeccb; --n5: #c4e1ff; --n6: #ddd2ff; --n7: #e5e7ec;
-  --n8: #ffffff; --n9: #fbf0cc; --n10: #ffc2a1; --n11: #ffa99c; --n12: #e2f59a; --n13: #b6f0d6; --n14: #a6e7ea; --n15: #9dbbff; --n16: #ebc7fb; --n17: #f8b0e6; --n18: #e6d2bc; --n19: #cbd8e4; --n20: #2b2d33; --n21: #17294d; --n22: #143d2b; --n23: #4a1528;
+  --accent: #2f5bea; --on-accent: #ffffff; --danger: #c93a3a; --ok: #18794e;
+  --n0: #ffdf2e; --n1: #ff9e2c; --n2: #ff6b6b; --n3: #ff7eb6;
+  --n4: #3ddc6e; --n5: #4da3ff; --n6: #a78bfa; --n7: #b6bdc9;
+  --n8: #ffffff; --n9: #ffd97a; --n10: #ffab7a; --n11: #ff7f6b; --n12: #aee63a; --n13: #2fe0a8; --n14: #25d0d8; --n15: #5b8cff; --n16: #d38cff; --n17: #ff5fc8; --n18: #e0b07c; --n19: #8fb8d8; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Inter', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #101114; --surface: #1a1c21; --fg: #eceef3; --muted: #9aa0ad; --line: #2d3037;
-    --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b;
-    --n0: #5a4d10; --n1: #5f3a16; --n2: #5d2427; --n3: #5c2744;
-    --n4: #1f4a2d; --n5: #1c3f65; --n6: #3e3068; --n7: #353840;
-  --n8: #26282e; --n9: #463d22; --n10: #67321e; --n11: #6e2a22; --n12: #424e12; --n13: #134a38; --n14: #0f474d; --n15: #22327a; --n16: #4f2160; --n17: #62184f; --n18: #4a3727; --n19: #2b3a49; --n20: #2b2d33; --n21: #17294d; --n22: #143d2b; --n23: #4a1528;
+    --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b; --ok: #4cc38a;
+    --n0: #806600; --n1: #9a4a00; --n2: #a62b2b; --n3: #a02c6b;
+    --n4: #177245; --n5: #1457a8; --n6: #5b3db8; --n7: #4a505e;
+  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #101114; --surface: #1a1c21; --fg: #eceef3; --muted: #9aa0ad; --line: #2d3037;
-  --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b;
-  --n0: #5a4d10; --n1: #5f3a16; --n2: #5d2427; --n3: #5c2744;
-  --n4: #1f4a2d; --n5: #1c3f65; --n6: #3e3068; --n7: #353840;
-  --n8: #26282e; --n9: #463d22; --n10: #67321e; --n11: #6e2a22; --n12: #424e12; --n13: #134a38; --n14: #0f474d; --n15: #22327a; --n16: #4f2160; --n17: #62184f; --n18: #4a3727; --n19: #2b3a49; --n20: #2b2d33; --n21: #17294d; --n22: #143d2b; --n23: #4a1528;
+  --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b; --ok: #4cc38a;
+  --n0: #806600; --n1: #9a4a00; --n2: #a62b2b; --n3: #a02c6b;
+  --n4: #177245; --n5: #1457a8; --n6: #5b3db8; --n7: #4a505e;
+  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -63,7 +68,7 @@ button:focus-visible, input:focus-visible, .ed:focus-visible { outline: 2px soli
 .fs .ib { min-width: 40px; height: 38px; padding: 0 8px; }
 .fs output { font-size: 0.75rem; color: var(--muted); min-width: 2.8em; text-align: center; font-variant-numeric: tabular-nums; }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.logo { flex: none; width: 2.5rem; height: 2.5rem; }
+.logo { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 24%; }
 h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .count { color: var(--muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .search { position: relative; margin-top: 14px; }
@@ -94,7 +99,8 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 .prev { pointer-events: none; font-size: 0.875rem; line-height: 1.45; max-height: 8.2em; overflow: hidden; overflow-wrap: anywhere;
   -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
 .prev h2 { font-size: 0.95rem; margin: 0; }
-.prev ul { margin: 0; padding-left: 1.2em; }
+.prev ul, .prev ol { margin: 0; padding-left: 1.2em; }
+.prev blockquote { margin: 0.3em 0; padding-left: 0.8em; border-left: 3px solid var(--accent); opacity: .8; }
 .card time { margin-top: auto; font-size: 0.75rem; opacity: .65; font-variant-numeric: tabular-nums; }
 .empty { text-align: center; color: var(--muted); padding: 56px 12px; }
 .empty strong { display: block; font-family: var(--display); font-size: 1.125rem; color: var(--fg); margin-bottom: 4px; }
@@ -102,7 +108,7 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 .fab {
   position: fixed; z-index: 5; width: 58px; height: 58px; border-radius: 18px; border: 0;
   background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
-  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   box-shadow: 0 10px 24px -8px rgba(30,60,160,.55);
 }
 
@@ -124,13 +130,44 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 .ib:hover { background: rgba(127,127,127,.16); }
 .ib.on { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .ib.warn { color: var(--danger); font-size: 0.875rem; }
-.tools {
-  display: flex; gap: 2px; overflow-x: auto; padding: 4px; margin-bottom: 8px;
-  background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); scrollbar-width: none;
+/* barra de edição embaixo do editor: rola com degradê nas bordas, nunca cortada */
+.toolbar-wrap {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  background: var(--surface); border-top: 1px solid var(--line); color: var(--fg);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
 }
-.tools::-webkit-scrollbar { display: none; }
-.tools .ib { flex: none; min-width: 40px; height: 40px; }
-.tools .sep { flex: none; width: 1px; background: var(--line); margin: 6px 4px; }
+.toolbar-wrap .pop { width: calc(100% - 24px); max-width: 760px; margin: 10px auto 2px; }
+.toolbar {
+  display: flex; align-items: center; gap: 4px; overflow-x: auto; overflow-y: hidden;
+  padding: 10px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  max-width: 1100px; margin: 0 auto;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+.toolbar-wrap::before, .toolbar-wrap::after {
+  content: ""; position: absolute; bottom: 0; width: 34px; z-index: 2; pointer-events: none;
+  height: calc(68px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  transition: opacity .15s;
+}
+.toolbar-wrap::before { left: 0; background: linear-gradient(90deg, var(--surface), transparent); opacity: 0; }
+.toolbar-wrap::after { right: 0; background: linear-gradient(-90deg, var(--surface), transparent); }
+.toolbar-wrap.scrolled::before { opacity: 1; }
+.toolbar-wrap.at-end::after { opacity: 0; }
+.tbtn {
+  width: 48px; height: 48px; min-height: 48px; border: 0; border-radius: 12px;
+  display: grid; place-items: center; flex: none; font-size: 18px;
+  background: transparent; color: var(--fg); padding: 0;
+}
+.tbtn:hover { background: rgba(127,127,127,.14); }
+.tbtn.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.tbtn:disabled { opacity: .3; cursor: default; background: transparent; }
+.tbtn svg { width: 24px; height: 24px; }
+.tsep { width: 1px; height: 30px; background: var(--line); flex: none; margin: 0 7px; }
+.toolbar select {
+  border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--fg);
+  font: inherit; padding: 9px 8px; font-size: 15px; font-weight: 600; min-height: 46px;
+  flex: none; max-width: 132px;
+}
+.editor:not(.reading) .scroll { padding-bottom: 132px; }
 .pop { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px; margin-bottom: 8px; background: var(--surface); border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); align-items: center; }
 .pop .lbl { font-size: 0.8125rem; color: var(--muted); width: 100%; }
 .sw { width: 36px; height: 36px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(127,127,127,.45); display: grid; place-items: center; font-weight: 700; font-size: 1rem; background: var(--surface); }
@@ -147,7 +184,8 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 }
 .ed.empty::before { content: attr(data-ph); position: absolute; opacity: .4; pointer-events: none; }
 .ed h2 { font-family: var(--display); font-size: 1.35rem; margin: 0.4em 0 0.2em; }
-.ed ul { margin: 0.3em 0; padding-left: 1.4em; }
+.ed ul, .ed ol { margin: 0.3em 0; padding-left: 1.4em; }
+.ed blockquote { margin: 0.4em 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid var(--accent); opacity: .85; }
 .ck { position: relative; padding-left: 2rem; }
 .ck .box {
   position: absolute; left: 0; top: 0.28em; width: 1.2rem; height: 1.2rem; border: 2px solid currentColor;
@@ -163,16 +201,22 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 .prev .ck .box { width: 0.95rem; height: 0.95rem; border-width: 1.5px; border-radius: 4px; top: 0.22em; }
 .prev .ck .box[data-c="1"]::after { left: 3px; width: 4px; height: 8px; border-width: 0 2px 2px 0; }
 /* sincronização */
-.cloud { position: relative; }
+.cloud { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.cloud .clbl { font-size: 0.8125rem; font-weight: 700; color: var(--danger); white-space: nowrap; }
+.cloud.recon { background: color-mix(in srgb, var(--danger) 12%, transparent); box-shadow: inset 0 0 0 1px var(--danger); }
 .dotst { position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg); display: none; }
-.dotst[data-s="ok"], .dotst[data-s="warn"], .dotst[data-s="err"] { display: block; }
+.dotst[data-s="ok"], .dotst[data-s="sync"], .dotst[data-s="pend"], .dotst[data-s="recon"] { display: block; }
 .dotst[data-s="ok"] { background: #30a46c; }
-.dotst[data-s="warn"] { background: #f5a524; }
-.dotst[data-s="err"] { background: var(--danger); }
+.dotst[data-s="sync"], .dotst[data-s="pend"] { background: #f5a524; }
+.dotst[data-s="recon"] { background: var(--danger); }
+@media (prefers-reduced-motion: no-preference) {
+  .dotst[data-s="sync"] { animation: dotpulse 1s ease-in-out infinite; }
+  @keyframes dotpulse { 50% { opacity: .3; } }
+}
 .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .5); display: flex; align-items: flex-end; justify-content: center; }
 .sheet-in {
   width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; background: var(--surface); color: var(--fg);
-  border-radius: 20px 20px 0 0; padding-block: 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 20px 20px 0 0; padding-block: 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .sheet h2 { font-family: var(--display); font-size: 1.25rem; margin: 0 0 6px; text-wrap: balance; }
@@ -227,10 +271,10 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
 .titem small { display: block; margin-top: 6px; opacity: .7; }
 .titem .row { margin-top: 8px; }
 .titem .btn { flex: 1; height: 42px; background: var(--surface); }
-.toast { position: fixed; z-index: 15; left: 16px; right: 90px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--fg); color: var(--bg); font-size: 0.875rem; }
+.toast { position: fixed; z-index: 40; left: 16px; right: 90px; bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); max-width: 480px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--fg); color: var(--bg); font-size: 0.875rem; }
 .toast button { border: 0; background: transparent; font-weight: 700; min-height: 36px; padding: 0 10px; }
 .dk { color: #f4f5f8; }
-.editor .tools, .editor .pop { color: var(--fg); }
+.editor .toolbar-wrap, .editor .pop { color: var(--fg); }
 .ib:disabled { opacity: .3; cursor: default; background: transparent; }
 .bar { gap: 2px; }
 .when { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -249,7 +293,7 @@ body.note-open .wrap, body.note-open .fab { display: none; }
 .hint { visibility: hidden; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-align: center; font-size: 0.75rem; opacity: .65; line-height: 1.2; }
 .editor:not(.reading) #pinBtn { display: none; }
 #pinBtn.on svg path:first-child { fill: currentColor; }
-.editor.reading .tools, .editor.reading #undoBtn, .editor.reading #redoBtn, .editor.reading #done, .editor:not(.reading) .hint { display: none; }
+.editor.reading .toolbar-wrap, .editor.reading #done, .editor:not(.reading) .hint { display: none; }
 .editor:not(.reading) .bar .sp { flex: 1; }
 .editor.reading .bar .sp { display: none; }
 .editor:not(.reading) .when { display: none; }
@@ -297,6 +341,33 @@ img.fig.f5 { height: 5.2em; }
 .ed [style*="background"], .prev [style*="background"] { border-radius: 0.4em; }
 .ed :not(div, h2, p, ul, ol, li)[style*="background"], .prev :not(div, h2, p, ul, ol, li)[style*="background"] {
   padding: 0.07em 0.14em 0.07em 0.07em; margin: 0 -0.14em 0 -0.07em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* notas compartilhadas */
+.badge { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; opacity: .78; }
+.badge svg { width: 15px; height: 15px; flex: none; }
+.grid.list .badge { flex: none; }
+.ib.shared { color: var(--accent); }
+.sharebar, .sharewarn {
+  display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 8px 11px; border-radius: 12px;
+  background: var(--surface); color: var(--fg); font-size: 0.8125rem; line-height: 1.35;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sharebar svg { width: 17px; height: 17px; flex: none; color: var(--accent); }
+.sharewarn { background: color-mix(in srgb, #f5a524 24%, var(--surface)); }
+.sharewarn button { margin-left: auto; flex: none; border: 0; background: transparent; font-weight: 700; min-height: 32px; padding: 0 6px; }
+.sheet textarea {
+  width: 100%; margin-top: 6px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--fg); font: inherit; font-size: 0.875rem; padding: 10px 12px; resize: vertical;
+}
+.sheet .hintline { font-size: 0.8125rem; color: var(--muted); margin: 8px 0 0; }
+.sheet .st.err { color: var(--danger); }
+.sheet .st.ok { color: var(--ok); }
+a.btn { display: grid; place-items: center; text-decoration: none; color: inherit; }
+.btn:disabled { opacity: .45; cursor: default; }
+.people { display: flex; flex-direction: column; gap: 8px; }
+.person { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.person span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
+.person small { display: block; color: var(--muted); font-size: 0.78rem; }
+.person .btn { height: 38px; padding: 0 12px; flex: none; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .fab { transition: transform .12s ease; }
   .card:active, .fab:active { transform: scale(.97); }
@@ -306,13 +377,14 @@ img.fig.f5 { height: 5.2em; }
 <div class="wrap">
   <div class="head">
     <div class="brand">
-      <img class="logo" src="data:image/webp;base64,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" width="56" height="56" alt="">
+      <img class="logo" src="data:image/webp;base64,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" width="56" height="56" alt="">
       <h1>Minhas Anotações</h1>
     </div>
     <div class="right">
       <button class="ib cloud" id="cloudBtn" aria-label="Sincronização com o Google Drive">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 01-.6-8.96A6 6 0 0118 10.5 3.75 3.75 0 0117.5 18H7z"/></svg>
         <span class="dotst" id="dotst" data-s="off"></span>
+        <span class="clbl" id="cloudLbl" hidden>Reconectar</span>
       </button>
       <span class="count" id="count"></span>
       <button class="ib" id="cfgBtn" aria-label="Configurações">
@@ -344,6 +416,7 @@ img.fig.f5 { height: 5.2em; }
       <button class="btn" id="offBtn" hidden>Desconectar</button>
       <button class="btn" id="sheetClose">Fechar</button>
     </div>
+    <button class="btn wide" id="joinOpenBtn2">Abrir nota compartilhada com código</button>
     <details id="howTo">
       <summary>Como obter o ID do cliente</summary>
       <ol>
@@ -386,6 +459,7 @@ img.fig.f5 { height: 5.2em; }
     <label class="opt">Mostrar prévia do texto<input type="checkbox" data-key="prev"></label>
     <label class="opt">Mostrar data da última edição<input type="checkbox" data-key="date"></label>
     <label class="opt">Confirmar antes de apagar<input type="checkbox" data-key="ask"></label>
+    <button class="btn wide" id="joinOpenBtn">Abrir nota compartilhada com código</button>
     <button class="btn wide" id="trashBtn">Lixeira</button>
     <button class="btn primary wide" id="cfgClose">Fechar</button>
   </div>
@@ -407,18 +481,80 @@ img.fig.f5 { height: 5.2em; }
 
 <div class="toast" id="toast" role="status" hidden><span>Nota movida para a lixeira</span><button id="undo">Desfazer</button></div>
 
+
+<div class="sheet" id="share" hidden>
+  <div class="sheet-in" role="dialog" aria-label="Compartilhar nota">
+    <h2 id="shareTitle">Compartilhar nota</h2>
+    <p class="st" id="shareSt"></p>
+    <div id="shareConnect" hidden>
+      <p class="hintline">A nota compartilhada fica num arquivo no seu Google Drive, como uma pasta compartilhada: quem você convidar abre a mesma nota no app e vê as alterações. Para isso, cada pessoa precisa entrar com a própria conta Google.</p>
+      <div class="row"><button class="btn primary" id="shareConnectBtn">Entrar com Google para compartilhar</button></div>
+    </div>
+    <div id="shareMain" hidden>
+      <div id="inviteBox" hidden>
+        <label for="inviteText">Convite para mandar no WhatsApp
+          <textarea id="inviteText" rows="5" readonly></textarea>
+        </label>
+        <div class="row">
+          <button class="btn primary" id="copyInvite">Copiar convite</button>
+          <a class="btn" id="waBtn" target="_blank" rel="noopener">WhatsApp</a>
+          <button class="btn" id="shareInvite" hidden>Compartilhar…</button>
+        </div>
+      </div>
+      <div id="shareOwner">
+        <h3>Link de convite</h3>
+        <div class="seg" id="linkSeg"><button data-v="reader">Pode ver</button><button data-v="writer">Pode editar</button></div>
+        <p class="hintline">Qualquer pessoa com o link entra na nota, mesmo sem convite por e-mail. Não poste o link em lugar público.</p>
+        <div class="row">
+          <button class="btn primary" id="linkBtn">Criar link de convite</button>
+          <button class="btn danger" id="linkOff" hidden>Desativar link</button>
+        </div>
+        <h3>Convidar por e-mail</h3>
+        <label for="inviteEmails">E-mails das pessoas (separe por vírgula)
+          <input id="inviteEmails" type="email" multiple placeholder="maria@gmail.com, joao@gmail.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <div class="seg" id="emailSeg" style="margin-top:8px"><button data-v="reader">Pode ver</button><button data-v="writer">Pode editar</button></div>
+        <div class="row"><button class="btn primary" id="emailBtn">Convidar</button></div>
+        <p class="hintline">A pessoa recebe um aviso do Google Drive e entra com o mesmo e-mail convidado. Mande também o convite acima, com o link do app.</p>
+      </div>
+      <div id="peopleSec" hidden>
+        <h3>Quem tem acesso</h3>
+        <div class="people" id="peopleList"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="shareSyncBtn" hidden>Atualizar agora</button>
+        <button class="btn primary" id="shareClose">Fechar</button>
+      </div>
+      <button class="btn danger wide" id="stopShare" hidden>Parar de compartilhar</button>
+      <button class="btn danger wide" id="leaveShare" hidden>Sair da nota compartilhada</button>
+      <p class="hintline">Se duas pessoas editarem ao mesmo tempo, vale a edição mais recente. Quem só pode ver recebe as alterações ao abrir ou voltar ao app.</p>
+    </div>
+    <div class="row" id="shareCloseRow" hidden><button class="btn primary" id="shareClose2">Fechar</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="join" hidden>
+  <div class="sheet-in" role="dialog" aria-label="Nota compartilhada">
+    <h2>Nota compartilhada</h2>
+    <p class="st" id="joinSt">Cole o código ou o link do convite. A nota aparece na sua lista, marcada como compartilhada, e fica atualizada para todo mundo.</p>
+    <label for="joinCode">Código ou link do convite
+      <input id="joinCode" type="text" placeholder="MA-NOTA:…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <div class="row">
+      <button class="btn primary" id="joinBtn">Entrar com Google e abrir</button>
+      <button class="btn" id="joinLater">Agora não</button>
+    </div>
+    <a class="btn wide" id="driveOpen" target="_blank" rel="noopener" hidden>Ver o arquivo no Google Drive</a>
+    <p class="hintline">Você precisa entrar com a sua conta Google. Se o convite foi por e-mail, entre com o mesmo e-mail que recebeu o convite.</p>
+  </div>
+</div>
+
 <section class="editor" id="editor" hidden aria-label="Editor de nota">
   <div class="ed-in">
     <div class="top">
     <div class="bar">
       <button class="ib" id="back" aria-label="Voltar">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <button class="ib" id="undoBtn" aria-label="Desfazer" disabled>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>
-      </button>
-      <button class="ib" id="redoBtn" aria-label="Refazer" disabled>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg>
       </button>
       <span class="sp"></span>
       <span class="hint">2 toques: editar</span>
@@ -429,6 +565,9 @@ img.fig.f5 { height: 5.2em; }
       <button class="ib" id="pinBtn" aria-label="Fixar no topo" aria-pressed="false">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4v2H6v-2l4-4-1-6z"/><path d="M12 15v6"/></svg>
       </button>
+      <button class="ib" id="shareBtn" aria-label="Compartilhar nota">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.3.2 3.7 1.6 4.2 4.3"/></svg>
+      </button>
       <button class="ib" id="ncolor" aria-label="Cor da nota">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
       </button>
@@ -436,47 +575,16 @@ img.fig.f5 { height: 5.2em; }
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
       </button>
     </div>
-    <div class="tools" id="tools" role="toolbar" aria-label="Formatação">
-      <button class="ib" data-cmd="copyf" aria-label="Copiar com formatação"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
-      <button class="ib" data-cmd="pastef" aria-label="Colar com formatação"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 12h6M9 16h4"/></svg></button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="fig" aria-label="Figurinhas de música e louvor"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5L20 12.5zM20 12.5h-4.5a3 3 0 0 0-3 3V20"/><path d="M10 14V8.5l4-1"/><circle cx="8.6" cy="14" r="1.4" fill="currentColor"/></svg></button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="bold" aria-label="Negrito"><b>B</b></button>
-      <button class="ib" data-cmd="italic" aria-label="Itálico"><i style="font-family:serif;font-size:1.1rem">I</i></button>
-      <button class="ib" data-cmd="underline" aria-label="Sublinhado"><u>U</u></button>
-      <button class="ib" data-cmd="strikeThrough" aria-label="Riscado"><s>S</s></button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="fore" aria-label="Cor do texto">
-        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M6.5 16L12 4l5.5 12M8.4 12h7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="19" width="16" height="3" rx="1.5" fill="#e5484d"/></svg>
-      </button>
-      <button class="ib" data-cmd="hilite" aria-label="Marca-texto">
-        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M14.5 4.5l5 5-8 8H7v-4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="19" width="16" height="3" rx="1.5" fill="#ffd60a"/></svg>
-      </button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="h2" aria-label="Texto grande"><span style="font-family:var(--display)">T</span></button>
-      <button class="ib" data-cmd="insertUnorderedList" aria-label="Lista com marcadores">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="7" r="1" fill="currentColor"/><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="5" cy="17" r="1" fill="currentColor"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>
-      </button>
-      <button class="ib" data-cmd="check" aria-label="Lista de tarefas">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="6" height="6" rx="1.5"/><path d="M5 7l1.4 1.4L8.6 6M13 7h8M13 17h8"/><rect x="3.5" y="14" width="6" height="6" rx="1.5"/></svg>
-      </button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="removeFormat" aria-label="Limpar formatação">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h10M10 5l-2 14M4 20L20 4" /></svg>
-      </button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="fs-" aria-label="Diminuir o texto selecionado">A−</button>
-      <button class="ib" data-cmd="fs+" aria-label="Aumentar o texto selecionado">A+</button>
-      <span class="sep"></span>
-      <button class="ib" data-cmd="ls-" aria-label="Aproximar a linha de baixo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M12 6v4M9.5 8L12 10.5 14.5 8M12 18v-4M9.5 16L12 13.5 14.5 16"/></svg></button>
-      <button class="ib" data-cmd="ls+" aria-label="Afastar a linha de baixo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16M4 21h16M12 11V7M9.5 9L12 6.5 14.5 9M12 13v4M9.5 15L12 17.5 14.5 15"/></svg></button>
-    </div>
-    <div class="pop" id="pop" hidden></div>
+    <div class="sharebar" id="shareBar" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.3.2 3.7 1.6 4.2 4.3"/></svg><span id="shareBarTxt"></span></div>
+    <div class="sharewarn" id="shareWarn" role="alert" hidden><span id="shareWarnTxt"></span><button id="shareWarnOk">Entendi</button></div>
     </div>
     <div class="scroll" id="scroll">
     <input id="title" type="text" placeholder="Título" autocomplete="off" aria-label="Título da nota">
     <div class="ed empty" id="body" contenteditable="true" data-ph="Escreva sua nota…" role="textbox" aria-multiline="true" aria-label="Texto da nota"></div>
+    </div>
+    <div class="toolbar-wrap" id="toolbarWrap">
+      <div class="pop" id="pop" hidden></div>
+      <div class="toolbar" id="tools" role="toolbar" aria-label="Barra de formatação"></div>
     </div>
   </div>
 </section>
@@ -505,7 +613,7 @@ img.fig.f5 { height: 5.2em; }
   function seed() {
     var t = Date.now();
     return [
-      { id: uid(), c: 0, u: t, t: 'Bem-vindo (exemplo)', h: '<div>Use a barra acima para deixar o texto em <b>negrito</b>, <i>itálico</i> ou <u>sublinhado</u>.</div><div>Pinte as letras de <span style="color:#e5484d">vermelho</span>, <span style="color:#0091ff">azul</span> ou use o <span style="background-color:rgba(255,214,10,.5)">marca-texto</span>.</div><div>A cor da nota muda no ícone de paleta. Pode apagar esta nota.</div>' },
+      { id: uid(), c: 0, u: t, t: 'Bem-vindo (exemplo)', h: '<div>Use a barra de formatação abaixo para deixar o texto em <b>negrito</b>, <i>itálico</i> ou <u>sublinhado</u>.</div><div>Pinte as letras de <span style="color:#e5484d">vermelho</span>, <span style="color:#0091ff">azul</span> ou use o <span style="background-color:rgba(255,214,10,.5)">marca-texto</span>.</div><div>A cor da nota muda no ícone de paleta. Pode apagar esta nota.</div>' },
       { id: uid(), c: 4, u: t - 1000, t: 'Lista de compras (exemplo)', h: '<div class="ck"><span class="box" contenteditable="false" data-c="1"></span>Café</div><div class="ck"><span class="box" contenteditable="false" data-c="0"></span>Pilhas AA</div><div class="ck"><span class="box" contenteditable="false" data-c="0"></span>Cabo P10</div>' },
       { id: uid(), c: 5, u: t - 2000, t: 'Ideias de repertório (exemplo)', h: '<h2>Sábado</h2><ul><li>Abertura mais <b>lenta</b></li><li>Trocar o <span style="color:#8e6bf2">tom</span> da terceira música</li></ul>' }
     ];
@@ -623,7 +731,7 @@ img.fig.f5 { height: 5.2em; }
   function render() {
     var term = q.value.trim().toLowerCase();
     var list = live().filter(function (n) {
-      return (filter < 0 || n.c === filter) && (!term || (n.t + ' ' + plain(n.h)).toLowerCase().indexOf(term) > -1);
+      return (filter < 0 || n.c === filter) && (!term || (n.t + ' ' + plain(n.h) + (n.sh ? ' compartilhada' : '')).toLowerCase().indexOf(term) > -1);
     }).sort(function (a, b) { return (b.p ? 1 : 0) - (a.p ? 1 : 0) || (SORT[cfg.sort] || SORT['new'])(a, b); }); /* fixadas sempre no topo */
     grid.className = 'grid ' + cfg.view + (cfg.prev ? '' : ' noprev') + (cfg.date ? '' : ' nodate');
     grid.replaceChildren();
@@ -634,7 +742,15 @@ img.fig.f5 { height: 5.2em; }
       h.textContent = (n.p ? '📌 ' : '') + (n.t || 'Sem título'); if (!n.t) h.className = 'none';
       var p = document.createElement('div'); p.className = 'prev'; p.innerHTML = preview(n.h); renovarFigs(p);
       var tm = document.createElement('time'); tm.textContent = fmt(n.u); tm.title = 'Última edição';
-      b.append(h, p, tm);
+      b.append(h);
+      if (n.sh) {
+        var bd = document.createElement('span'); bd.className = 'badge';
+        bd.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.3.2 3.7 1.6 4.2 4.3"/></svg>';
+        bd.appendChild(document.createTextNode(n.sh.lost ? 'Compartilhada • sem acesso' : n.sh.role === 'reader' ? 'Compartilhada • somente leitura' : 'Compartilhada'));
+        bd.title = 'Nota compartilhada pelo Google Drive';
+        b.appendChild(bd);
+      }
+      b.append(p, tm);
       b.onclick = function () { openNote(n); };
       grid.appendChild(b);
     });
@@ -651,37 +767,35 @@ img.fig.f5 { height: 5.2em; }
   function paintPin() { var b = $('#pinBtn'); b.classList.toggle('on', !!cur.p); b.setAttribute('aria-pressed', cur.p ? 'true' : 'false'); b.setAttribute('aria-label', cur.p ? 'Desafixar do topo' : 'Fixar no topo'); }
   $('#pinBtn').onclick = function () { if (!cur) return; closePop(); cur.p = cur.p ? 0 : 1; cur.pa = Date.now(); paintPin(); save(); render(); scheduleSync(); };
   function openNote(n, isNew) {
-    cur = n; paintPin(); ttl.value = n.t; ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML; updateEmpty(); paint();
+    cur = n; paintPin(); paintShareBtn(); paintShareBar(); hideShareWarn(); ttl.value = n.t; ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML; updateEmpty(); paint();
     hist = [snap()]; hi = 0; paintHist();
     when.textContent = fmt(n.u); pushView(); homeY = window.scrollY; edEl.hidden = false; document.body.classList.add('note-open'); window.scrollTo(0, 0); closePop(); disarm(); setEditing(!!isNew);
     try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
-    if (isNew) ttl.focus();
+    if (isNew && canEditNote(n)) ttl.focus();
   }
   /* ---------- leitura e edição ---------- */
   var editing = false, homeY = 0;
   function setEditing(v) {
+    if (v && cur && !canEditNote(cur)) v = false; /* nota compartilhada só para ver */
     editing = v;
     ed.contentEditable = v ? 'true' : 'false'; ttl.readOnly = !v;
-    ed.setAttribute('data-ph', v ? 'Escreva sua nota…' : 'Toque duas vezes para escrever');
+    ed.setAttribute('data-ph', v ? 'Escreva sua nota…' : cur && !canEditNote(cur) ? 'Somente leitura' : 'Toque duas vezes para escrever');
     edEl.classList.toggle('reading', !v);
     if (!v) { closePop(); if (document.activeElement === ed || document.activeElement === ttl) document.activeElement.blur(); getSelection().removeAllRanges(); }
-    layoutTop(); pin();
+    layoutTop(); pin(); if (toolbarFade) requestAnimationFrame(toolbarFade);
   }
   /* entra na edição com o cursor onde foram os dois toques */
   function editAt(x, y, target) {
-    if (!cur || editing) return;
+    if (!cur || editing || !canEditNote(cur)) return;
     setEditing(true);
     if (target === ttl) { ttl.focus({ preventScroll: true }); return; }
     var r = null, s = getSelection();
     var before = document.caretRangeFromPoint ? null : document.caretPositionFromPoint;
-    /* a barra empurrou o texto para baixo: procura o ponto na posição nova */
-    var shift = $('#tools').offsetHeight + 8;
-    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y + shift);
-    else if (before) { var c = document.caretPositionFromPoint(x, y + shift); if (c) { r = document.createRange(); r.setStart(c.offsetNode, c.offset); } }
+    if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y);
+    else if (before) { var c = document.caretPositionFromPoint(x, y); if (c) { r = document.createRange(); r.setStart(c.offsetNode, c.offset); } }
     ed.focus({ preventScroll: true });
     if (!r || !ed.contains(r.startContainer) || r.startContainer === ed) { r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); }
     r.collapse(true); s.removeAllRanges(); s.addRange(r);
-    window.scrollBy(0, shift); /* mantém a linha tocada no mesmo lugar */
     requestAnimationFrame(keepVisible);
   }
   var tapT = 0, tapX = 0, tapY = 0;
@@ -753,28 +867,28 @@ img.fig.f5 { height: 5.2em; }
     while (hist.length > 2 && (hist.length > 300 || size > 4e7)) { size -= hist.shift().h.length; hi--; }
     paintHist();
   }
-  function paintHist() { $('#undoBtn').disabled = hi <= 0; $('#redoBtn').disabled = hi >= hist.length - 1; }
+  function paintHist() { var u = tools.querySelector('[data-cmd="undo"]'), r = tools.querySelector('[data-cmd="redo"]'); if (u) u.disabled = hi <= 0; if (r) r.disabled = hi >= hist.length - 1; }
   function travel(d) {
-    if (!cur || !hist[hi + d]) return;
+    if (!cur || !canEditNote(cur) || !hist[hi + d]) return;
     var inTitle = document.activeElement === ttl, from = hist[hi];
     hi += d; lastType = 0;
     var x = hist[hi];
     ttl.value = x.t; if (ed.innerHTML !== x.h) ed.innerHTML = x.h; cur.c = x.c; paint();
     if (inTitle || (from.h === x.h && from.t !== x.t)) ttl.focus(); else putCaret(x.p);
     cur.t = x.t; cur.h = x.h; cur.u = Date.now(); when.textContent = fmt(cur.u);
-    updateEmpty(); clearTimeout(saveT); saveT = setTimeout(save, 250); paintHist(); keepVisible();
+    updateEmpty(); clearTimeout(saveT); saveT = setTimeout(save, 250); paintHist(); keepVisible(); scheduleSync();
   }
   function touch(e) {
-    if (!cur) return;
+    if (!cur || !canEditNote(cur)) return;
     record(e);
     cur.t = ttl.value; cur.h = ed.innerHTML; cur.u = Date.now(); when.textContent = fmt(cur.u);
-    updateEmpty(); clearTimeout(saveT); saveT = setTimeout(save, 250);
+    updateEmpty(); clearTimeout(saveT); saveT = setTimeout(save, 250); scheduleSync();
   }
   function flush() { if (cur && (cur.t !== ttl.value || cur.h !== ed.innerHTML)) touch(); }
   function closeNote() {
     if (!cur) return;
     flush();
-    if (!cur.t.trim() && !plain(cur.h) && !/class="(ck|fig)\b/.test(cur.h)) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
+    if (!cur.sh && !cur.t.trim() && !plain(cur.h) && !/class="(ck|fig)\b/.test(cur.h)) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
     clearTimeout(saveT); save(); cur = null; hideEditor(); render(); scheduleSync();
   }
   function disarm() { delArmed = false; clearTimeout(delT); del.lastChild.nodeType === 3 && del.removeChild(del.lastChild); del.setAttribute('aria-label', 'Excluir nota'); }
@@ -787,7 +901,7 @@ img.fig.f5 { height: 5.2em; }
     flush(); clearTimeout(saveT);
     var blank = !cur.t.trim() && !plain(cur.h) && !/class="(ck|fig)\b/.test(cur.h);
     if (blank) { tomb(cur.id); notes = notes.filter(function (n) { return n !== cur; }); }
-    else { cur.x = cur.u = Date.now(); lastId = cur.id; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 6000); }
+    else { cur.x = cur.u = Date.now(); lastId = cur.id; toast.querySelector('span').textContent = cur.sh && cur.sh.role !== 'owner' ? 'Nota compartilhada movida para a sua lixeira (os outros continuam com ela)' : 'Nota movida para a lixeira'; $('#undo').hidden = false; toast.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 6000); }
     cur = null; disarm(); save(); scheduleSync(); popQuiet(); hideEditor(); render();
   };
   function byId(id) { return notes.filter(function (n) { return n.id === id; })[0]; }
@@ -797,6 +911,7 @@ img.fig.f5 { height: 5.2em; }
   }
   function destroy(ids) {
     ids.forEach(tomb);
+    notes.forEach(function (n) { if (ids.indexOf(n.id) > -1 && n.sh && n.sh.role === 'owner') trashSharedFile(n); });
     notes = notes.filter(function (n) { return ids.indexOf(n.id) < 0; });
     save(); render(); scheduleSync();
   }
@@ -820,7 +935,7 @@ img.fig.f5 { height: 5.2em; }
       var it = document.createElement('div'); it.className = 'titem' + tone(n.c) + (openTrash[n.id] ? ' open' : ''); it.style.background = 'var(--n' + n.c + ')';
       var h = document.createElement('h4'); h.textContent = n.t || 'Sem título';
       var p = document.createElement('div'); p.className = 'prev'; p.innerHTML = n.h;
-      var sm = document.createElement('small'); sm.textContent = 'Apagada em ' + new Date(n.x).toLocaleDateString('pt-BR');
+      var sm = document.createElement('small'); sm.textContent = 'Apagada em ' + new Date(n.x).toLocaleDateString('pt-BR') + (n.sh ? (n.sh.role === 'owner' ? ' • Compartilhada: apagar de vez encerra o compartilhamento para todos' : ' • Compartilhada: apagar aqui não apaga para os outros') : '');
       var row = document.createElement('div'); row.className = 'row';
       var r = document.createElement('button'); r.className = 'btn'; r.textContent = 'Restaurar';
       r.onclick = function (e) { e.stopPropagation(); restore(n.id); };
@@ -860,8 +975,6 @@ img.fig.f5 { height: 5.2em; }
   $('#cfgClose').onclick = $('#trashClose').onclick = function () { goBack(); };
   applyTheme();
 
-  $('#undoBtn').onclick = function () { closePop(); travel(-1); };
-  $('#redoBtn').onclick = function () { closePop(); travel(1); };
   /* Ctrl+Z e o desfazer do teclado usam o mesmo histórico */
   [ed, ttl].forEach(function (el) {
     el.addEventListener('beforeinput', function (e) {
@@ -919,6 +1032,9 @@ img.fig.f5 { height: 5.2em; }
         if (st.color && !(!interno && claro(st.color, false))) el.style.color = st.color;
         if (st.backgroundColor && !(!interno && claro(st.backgroundColor, true))) el.style.backgroundColor = st.backgroundColor;
         if (st.fontWeight === 'bold' || +st.fontWeight >= 600) el.style.fontWeight = 'bold';
+        if (/^(left|center|right|justify)$/.test(st.textAlign || '')) el.style.textAlign = st.textAlign;
+        var fonte = (st.fontFamily || '').replace(/["']/g, '').split(',')[0].trim();
+        if (/^(Georgia|Verdana|Courier New|Comic Sans MS|Segoe UI)$/i.test(fonte)) el.style.fontFamily = fonte;
         if (st.fontStyle === 'italic') el.style.fontStyle = 'italic';
         var dec = (st.textDecorationLine || st.textDecoration || '');
         if (/underline/.test(dec) && tag !== 'A') el.style.textDecoration = /line-through/.test(dec) ? 'underline line-through' : 'underline';
@@ -1056,13 +1172,86 @@ img.fig.f5 { height: 5.2em; }
   });
   ed.addEventListener('click', function (e) {
     if (e.target.classList && e.target.classList.contains('box')) {
+      if (!canEditNote(cur)) return;
       e.target.setAttribute('data-c', e.target.getAttribute('data-c') === '1' ? '0' : '1'); touch();
     }
   });
 
   /* formatação */
   var tools = $('#tools');
-  [tools, pop, $('.bar')].forEach(function (el) { el.addEventListener('mousedown', function (e) { if (!e.target.closest('.custom')) e.preventDefault(); }); });
+
+  /* barra de edição embaixo do editor, com as funções do app original */
+  var barWrap = $('#toolbarWrap'), toolbarFade = null, savedRange = null;
+  function tbtn(cmd, label, title, inner) {
+    return '<button class="tbtn" data-cmd="' + cmd + '" title="' + title + '" aria-label="' + title + '">' + (inner || label) + '</button>';
+  }
+  (function buildToolbar() {
+    var svg = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+    tools.innerHTML =
+      tbtn('undo', '', 'Desfazer', svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')) +
+      tbtn('redo', '', 'Refazer', svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('copyf', '', 'Copiar com formatação', svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>')) +
+      tbtn('pastef', '', 'Colar com formatação', svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M9 12h6M9 16h4"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('fig', '', 'Figurinhas de música e louvor', svg('<path d="M20 12.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5.5L20 12.5zM20 12.5h-4.5a3 3 0 0 0-3 3V20"/><path d="M10 14V8.5l4-1"/><circle cx="8.6" cy="14" r="1.4" fill="currentColor"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('bold', '<b>B</b>', 'Negrito') +
+      tbtn('italic', '<i>I</i>', 'Itálico') +
+      tbtn('underline', '<u>U</u>', 'Sublinhado') +
+      tbtn('strikeThrough', '<s>S</s>', 'Riscado') +
+      '<span class="tsep"></span>' +
+      '<select id="tbFont" aria-label="Fonte" title="Fonte">' +
+        '<option value="">Fonte</option>' +
+        '<option value="Segoe UI">Padrão</option>' +
+        '<option value="Georgia">Georgia</option>' +
+        '<option value="Verdana">Verdana</option>' +
+        '<option value="Courier New">Courier</option>' +
+        '<option value="Comic Sans MS">Comic Sans</option>' +
+      '</select>' +
+      tbtn('fs-', 'A−', 'Diminuir o texto selecionado') +
+      tbtn('fs+', 'A+', 'Aumentar o texto selecionado') +
+      '<span class="tsep"></span>' +
+      tbtn('fore', '', 'Cor do texto', svg('<path d="M6.5 16 12 4l5.5 12M8.4 12h7.2"/><path d="M4 21h16" stroke="#e5484d" stroke-width="3"/>')) +
+      tbtn('hilite', '', 'Marca-texto', svg('<path d="m14.5 4.5 5 5-8 8H7v-4.5z"/><path d="M4 21h16" stroke="#ffd60a" stroke-width="3"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('h2', '<span style="font-size:23px;font-weight:700">T</span>', 'Texto grande') +
+      tbtn('justifyLeft', '', 'Alinhar à esquerda', svg('<path d="M4 6h16M4 12h10M4 18h13"/>')) +
+      tbtn('justifyCenter', '', 'Centralizar', svg('<path d="M4 6h16M7 12h10M5.5 18h13"/>')) +
+      tbtn('justifyRight', '', 'Alinhar à direita', svg('<path d="M4 6h16M10 12h10M7 18h13"/>')) +
+      tbtn('justifyFull', '', 'Justificar', svg('<path d="M4 6h16M4 12h16M4 18h16"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('insertUnorderedList', '', 'Lista com marcadores', svg('<path d="M10 7h10M10 12h10M10 17h10"/><circle cx="5" cy="7" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="17" r="1.2" fill="currentColor"/>')) +
+      tbtn('insertOrderedList', '', 'Lista numerada', svg('<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5v3M3.5 8h2M3.5 11.5h2l-2 2h2M4 16.5c.8-.8 2-.3 2 .7 0 1-2 1.3-2 .3"/>')) +
+      tbtn('check', '', 'Lista de tarefas', svg('<rect x="3.5" y="4" width="6" height="6" rx="1.5"/><path d="m5 7 1.4 1.4L8.6 6M13 7h8M13 17h8"/><rect x="3.5" y="14" width="6" height="6" rx="1.5"/>')) +
+      tbtn('quote', '❝', 'Citação') +
+      '<span class="tsep"></span>' +
+      tbtn('removeFormat', '', 'Limpar formatação', svg('<path d="M5 5h10M10 5l-2 14M4 20 20 4"/>')) +
+      '<span class="tsep"></span>' +
+      tbtn('ls-', '', 'Aproximar a linha de baixo', svg('<path d="M4 3h16M4 21h16M12 6v4M9.5 8 12 10.5 14.5 8M12 18v-4M9.5 16 12 13.5 14.5 16"/>')) +
+      tbtn('ls+', '', 'Afastar a linha de baixo', svg('<path d="M4 3h16M4 21h16M12 11V7M9.5 9 12 6.5 14.5 9M12 13v4M9.5 15 12 17.5 14.5 15"/>'));
+    toolbarFade = function () {
+      barWrap.classList.toggle('scrolled', tools.scrollLeft > 8);
+      barWrap.classList.toggle('at-end', tools.scrollLeft + tools.clientWidth >= tools.scrollWidth - 8);
+    };
+    tools.addEventListener('scroll', toolbarFade);
+    window.addEventListener('resize', toolbarFade);
+    setTimeout(toolbarFade, 50);
+    /* a fonte é um select: guarda a seleção para aplicar nela ao escolher */
+    document.addEventListener('selectionchange', function () {
+      var sel = getSelection();
+      if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange();
+    });
+    $('#tbFont').addEventListener('change', function (e) {
+      var v = e.target.value; e.target.value = '';
+      if (!v || !cur) return;
+      if (savedRange) { ed.focus(); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(savedRange); }
+      else focusEd();
+      document.execCommand('fontName', false, v);
+      touch(); refreshState();
+    });
+  })();
+  [tools, pop, $('.bar')].forEach(function (el) { el.addEventListener('mousedown', function (e) { if (!e.target.closest('.custom, select')) e.preventDefault(); }); });
   function focusEd() {
     var s = getSelection();
     if (!s.rangeCount || !ed.contains(s.anchorNode)) {
@@ -1102,10 +1291,11 @@ img.fig.f5 { height: 5.2em; }
       wrap.appendChild(inp); pop.appendChild(wrap);
     }
   }
-  $('#ncolor').onclick = function () { openPop('note'); };
+  $('#ncolor').onclick = function () { if (cur && canEditNote(cur)) openPop('note'); };
   tools.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cmd]'); if (!b) return;
     var c = b.getAttribute('data-cmd');
+    if (c === 'undo' || c === 'redo') { closePop(); travel(c === 'undo' ? -1 : 1); return; }
     if (c === 'fore' || c === 'hilite') { openPop(c); return; }
     if (c === 'copyf') {
       focusEd(); var h = selHtml();
@@ -1142,6 +1332,10 @@ img.fig.f5 { height: 5.2em; }
     } else if (c === 'ls-' || c === 'ls+') {
       var res = setSpacing(c === 'ls+' ? 1 : -1);
       if (res) hintPop(res);
+    } else if (c === 'quote') {
+      var inQuote = false, an = getSelection().anchorNode;
+      for (; an && an !== ed; an = an.parentNode) if (an.nodeName === 'BLOCKQUOTE') inQuote = true;
+      document.execCommand('formatBlock', false, inQuote ? 'div' : 'blockquote');
     } else if (c === 'check') {
       var blk = ckBlock();
       if (blk) { var bx = blk.querySelector('.box'); if (bx) bx.remove(); blk.classList.remove('ck'); }
@@ -1542,7 +1736,7 @@ img.fig.f5 { height: 5.2em; }
     touch();
   });
 
-  var STATE = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList'];
+  var STATE = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'];
   function refreshState() {
     if (!cur) return;
     STATE.forEach(function (c) {
@@ -1557,18 +1751,22 @@ img.fig.f5 { height: 5.2em; }
 
   /* teclado: mantém o cursor visível entre a barra e o teclado (nunca interfere numa seleção) */
   var vv = window.visualViewport, topEl = edEl.querySelector('.top');
-  /* reserva o espaço da barra (a paleta de cores abre por cima do texto) */
+  /* reserva o espaço da barra de ações do topo */
   function layoutTop() {
     if (edEl.hidden) return;
-    var h = topEl.offsetHeight - (pop.hidden || popKind === 'figedit' ? 0 : pop.offsetHeight + 8);
-    edEl.style.setProperty('--toph', h + 'px');
+    edEl.style.setProperty('--toph', topEl.offsetHeight + 'px');
   }
-  /* com o teclado aberto, alguns celulares deslizam a tela: a barra vai junto */
-  function pin() { topEl.style.top = Math.max(0, vv ? vv.offsetTop : 0) + 'px'; }
+  /* com o teclado aberto, alguns celulares deslizam a tela: o topo vai junto e
+     a barra de formatação fica logo acima do teclado */
+  function pinBar() {
+    var off = vv ? Math.max(0, window.innerHeight - (vv.offsetTop + vv.height)) : 0;
+    barWrap.style.bottom = off + 'px';
+  }
+  function pin() { topEl.style.top = Math.max(0, vv ? vv.offsetTop : 0) + 'px'; pinBar(); }
   if (vv) { vv.addEventListener('resize', pin); vv.addEventListener('scroll', pin); }
   window.addEventListener('scroll', pin, { passive: true });
-  if (window.ResizeObserver) new ResizeObserver(layoutTop).observe(topEl);
-  function limits() { return [topEl.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : window.innerHeight]; }
+  if (window.ResizeObserver) { new ResizeObserver(layoutTop).observe(topEl); new ResizeObserver(function () { fit(); }).observe(barWrap); }
+  function limits() { var bottom = vv ? vv.offsetTop + vv.height : window.innerHeight; if (editing && !edEl.hidden) bottom -= barWrap.offsetHeight; return [topEl.getBoundingClientRect().bottom, bottom]; }
   function keepVisible() {
     var s = getSelection();
     if (!cur || !editing || !s.rangeCount || !s.isCollapsed || !ed.contains(s.anchorNode)) return;
@@ -1639,7 +1837,7 @@ img.fig.f5 { height: 5.2em; }
   var pushed = 0, quiet = 0;
   function pushView() { try { history.pushState({ v: 1 }, ''); pushed++; } catch (e) {} }
   function popQuiet() { if (pushed > 0) { pushed--; quiet++; try { history.back(); } catch (e) { quiet--; } } }
-  function topPanel() { return [$('#trash'), $('#cfg'), $('#sheet')].filter(function (el) { return !el.hidden; })[0]; }
+  function topPanel() { return [$('#join'), $('#share'), $('#trash'), $('#cfg'), $('#sheet')].filter(function (el) { return !el.hidden; })[0]; }
   function closeTop() { var el = topPanel(); if (el) el.hidden = true; else if (cur) closeNote(); }
   function goBack() {
     if (pushed > 0) { try { history.back(); return; } catch (e) {} }
@@ -1653,43 +1851,63 @@ img.fig.f5 { height: 5.2em; }
 
   /* ---------- sincronização com o Google Drive (pasta oculta do app) ---------- */
   var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var SCOPE_SHARE = SCOPE + ' https://www.googleapis.com/auth/drive.file'; /* drive.file: só arquivos criados/abertos pelo app, que podem ser compartilhados */
   var FILE = 'minhas-anotacoes.json';
   var SKEY = 'minhas-anotacoes-sync', DKEY = 'minhas-anotacoes-del';
-  var SYNC = { id: '', on: false, last: 0 }, localDel = {};
+  var SYNC = { id: '', on: false, last: 0, email: '', name: '' }, localDel = {};
   /* ID do app: quem usa só toca em "Entrar com Google" */
   var CFG = '430159236921-tbm6ba49fad1ob9jja8s0uhl6krfepmg.apps.googleusercontent.com';
-  var token = null, tokenExp = 0, syncing = false, syncT = null, lastErr = '', again = false;
-  /* o acesso do Google vale cerca de 1 hora: fica guardado para não pedir login a cada volta ao app */
+  var token = null, tokenExp = 0, tokenScope = '', syncing = false, syncT = null, lastErr = '', again = false, syncCbs = [];
+  /* login único: a conta fica guardada e o acesso do Google (vale ~1 hora) é renovado
+     em silêncio; só pede toque em "Reconectar" se a sessão do Google acabar de verdade */
+  var pending = false, needsRecon = false, armTap = false, fromTap = false, exiting = false, renewT = null, tokenWait = null;
   var TKEY = 'minhas-anotacoes-token';
-  var RENOVAR = 'O acesso do Google venceu. Suas notas continuam salvas no celular. Toque em Renovar acesso para sincronizar.';
-  try { var tk = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (tk) { token = tk.t; tokenExp = tk.e; } } catch (e) {}
-  function setToken(t, exp) {
-    token = t; tokenExp = exp || 0;
-    try { if (t) localStorage.setItem(TKEY, JSON.stringify({ t: t, e: exp })); else localStorage.removeItem(TKEY); } catch (e) {}
+  var RENOVAR = 'O acesso ao Google precisa ser renovado. Suas notas continuam salvas no celular. Toque em Reconectar para sincronizar de novo.';
+  var SEMNET = 'Sem internet. As notas estão salvas no celular e sincronizam sozinhas quando a conexão voltar.';
+  try { var tk = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (tk) { token = tk.t; tokenExp = tk.e; tokenScope = tk.s || SCOPE; } } catch (e) {}
+  function setToken(t, exp, scope) {
+    token = t; tokenExp = exp || 0; tokenScope = t ? (scope || tokenScope || SCOPE) : '';
+    try { if (t) localStorage.setItem(TKEY, JSON.stringify({ t: t, e: exp, s: tokenScope })); else localStorage.removeItem(TKEY); } catch (e) {}
   }
   function valid() { return !!token && Date.now() < tokenExp - 60000; }
+  function hasShareScope() { return tokenScope.indexOf('drive.file') > -1; }
+  function needShareScope() { return notes.some(function (n) { return n.sh && !n.x; }); }
   var sheet = $('#sheet'), syncSt = $('#syncSt'), cid = $('#cid'), dotst = $('#dotst');
   try { var sj = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (sj) SYNC = sj; } catch (e) {}
-  SYNC.id = CFG;
+  SYNC.id = CFG; SYNC.email = SYNC.email || ''; SYNC.name = SYNC.name || '';
+  if (SYNC.on && !valid()) pending = true; /* conta já conectada: renova e sincroniza ao abrir */
   try { localDel = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) {}
   function saveSync() { try { localStorage.setItem(SKEY, JSON.stringify(SYNC)); } catch (e) {} }
   function saveDel() { try { localStorage.setItem(DKEY, JSON.stringify(localDel)); } catch (e) {} }
   function tomb(id) { localDel[id] = Date.now(); saveDel(); }
   function on() { return !!(SYNC.id && SYNC.on); }
 
+  function hora(ts) { return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
   function paintSync() {
     $('#manualId').hidden = true; $('#howTo').hidden = true;
     var s = 'off', t = 'Entre com a sua conta Google para guardar as notas no seu Drive e ver em outros celulares.';
+    var conta = SYNC.email ? 'Conectado como ' + SYNC.email + '. ' : '';
     if (on()) {
-      if (syncing) { s = 'warn'; t = 'Sincronizando…'; }
-      else if (!valid()) { s = 'warn'; t = lastErr || RENOVAR; }
-      else if (lastErr) { s = 'err'; t = lastErr; }
-      else if (SYNC.last) { s = 'ok'; t = 'Sincronizado às ' + new Date(SYNC.last).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'; }
-      else { s = 'warn'; t = 'Conectado. Toque em Sincronizar agora.'; }
-    } else if (lastErr) { s = 'err'; t = lastErr; }
+      if (syncing) { s = 'sync'; t = conta + 'Sincronizando…'; }
+      else if (needsRecon) { s = 'recon'; t = conta + RENOVAR; }
+      else if (lastErr) { s = 'pend'; t = conta + lastErr; }
+      else if (pending) { s = 'pend'; t = conta + 'Sincronização pendente: ela termina sozinha' + (armTap ? ' no próximo toque no app.' : ' em instantes.'); }
+      else if (SYNC.last) { s = 'ok'; t = conta + 'Sincronizado às ' + hora(SYNC.last) + '. A sincronização é automática ao entrar, ao sair e depois de editar.'; }
+      else { s = 'pend'; t = conta + 'Conectado. Sincronizando…'; }
+    } else if (lastErr) { s = 'pend'; t = lastErr; }
     dotst.setAttribute('data-s', on() ? s : 'off');
     syncSt.textContent = t;
-    $('#syncBtn').textContent = on() ? (valid() || syncing ? 'Sincronizar agora' : 'Renovar acesso') : 'Entrar com Google';
+    var btn = $('#cloudBtn'), recon = !!(on() && needsRecon && !syncing);
+    btn.classList.toggle('recon', recon);
+    $('#cloudLbl').hidden = !recon;
+    var rotulo = !on() ? 'Sincronização com o Google Drive'
+      : syncing ? 'Sincronizando com o Google Drive'
+      : needsRecon ? 'Reconectar com o Google para sincronizar'
+      : pending || lastErr ? 'Sincronização pendente com o Google Drive'
+      : SYNC.last ? 'Sincronizado com o Google Drive às ' + hora(SYNC.last)
+      : 'Sincronização com o Google Drive';
+    btn.setAttribute('aria-label', rotulo); btn.title = rotulo;
+    $('#syncBtn').textContent = on() ? (needsRecon ? 'Reconectar' : 'Sincronizar agora') : 'Entrar com Google';
     $('#offBtn').hidden = !on();
     $('#offBtn').textContent = 'Sair da conta';
   }
@@ -1710,6 +1928,7 @@ img.fig.f5 { height: 5.2em; }
       var win = n.u > o.u ? n : o, other = win === n ? o : n;
       /* o alfinete tem horário próprio: fixar não muda a data de edição da nota */
       if ((other.pa || 0) > (win.pa || 0)) win = Object.assign({}, win, { p: other.p, pa: other.pa });
+      if ((other.shMu || 0) > (win.shMu || 0)) { win = Object.assign({}, win, { shMu: other.shMu }); if (other.sh) win.sh = other.sh; else delete win.sh; }
       map[n.id] = win;
     });
     var out = Object.keys(map).map(function (k) { return map[k]; }).filter(function (n) { return !(del[n.id] && del[n.id] >= n.u); });
@@ -1725,28 +1944,86 @@ img.fig.f5 { height: 5.2em; }
     document.head.appendChild(s);
     setTimeout(function () { if (!done) { done = true; fail(msg); } }, 10000);
   }
-  function getToken(interactive, cb) {
-    if (valid()) return cb();
-    if (!interactive) return cb(RENOVAR, true); /* nunca abre janela sozinho */
-    loadGis(function () {
-      var once = false;
-      function fin(e) { if (!once) { once = true; cb(e); } }
-      var tc = google.accounts.oauth2.initTokenClient({
-        client_id: SYNC.id, scope: SCOPE,
-        callback: function (r) {
-          if (r.error) return fin(r.error);
-          setToken(r.access_token, Date.now() + (r.expires_in || 3600) * 1000); fin();
-        },
-        error_callback: function (e) { fin((e && e.type) || 'erro'); }
+  /* guarda e-mail/nome da conta conectada (o Drive informa com a mesma permissão) */
+  function fetchAccount() {
+    if (!valid() || SYNC.email) return Promise.resolve();
+    return api('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.user && j.user.emailAddress) { SYNC.email = j.user.emailAddress; SYNC.name = j.user.displayName || ''; saveSync(); paintSync(); }
+      }).catch(function () {});
+  }
+  /* renova o acesso um pouco antes de vencer, enquanto o app está aberto */
+  function scheduleRenew() {
+    clearTimeout(renewT);
+    if (!on() || !tokenExp) return;
+    var wait = tokenExp - 5 * 60000 - Date.now();
+    renewT = setTimeout(function () { if (on() && !document.hidden) sync(false); }, Math.max(wait, 1000));
+  }
+  /* alguns navegadores só deixam renovar depois de um toque: arma o próximo toque, sem avisar nada */
+  function armTapRetry() {
+    if (armTap) return;
+    armTap = true;
+    loadGis(function () {}, function () {}); /* deixa a renovação pronta para o toque */
+    function go() {
+      document.removeEventListener('pointerdown', go, true);
+      document.removeEventListener('keydown', go, true);
+      armTap = false;
+      if (on() && !valid() && !needsRecon) { fromTap = true; sync(false); }
+    }
+    document.addEventListener('pointerdown', go, true);
+    document.addEventListener('keydown', go, true);
+  }
+  function getToken(interactive, cb, share) {
+    if (valid() && (!share || hasShareScope())) return cb();
+    if (tokenWait) { tokenWait.push({ interactive: interactive, cb: cb, share: share }); return; }
+    if (!navigator.onLine) return cb(SEMNET, true);
+    tokenWait = [{ interactive: interactive, cb: cb, share: share }];
+    var wasTap = fromTap; fromTap = false;
+    function fin(err, plain) {
+      var wait = tokenWait; tokenWait = null;
+      wait.forEach(function (w) {
+        if (err && w.interactive && !interactive) getToken(true, w.cb, w.share); /* toque do usuário manda mais que a tentativa silenciosa */
+        else if (!err && w.share && !hasShareScope()) getToken(w.interactive, w.cb, true); /* faltou a permissão de compartilhar */
+        else w.cb(err, plain);
       });
-      tc.requestAccessToken({ prompt: '' });
-    }, function (m) { cb(m, true); });
+    }
+    loadGis(function () {
+      var once = false, timer = null;
+      function done(err, plain) { if (!once) { once = true; clearTimeout(timer); fin(err, plain); } }
+      var wantShare = tokenWait.some(function (w) { return w.share; });
+      var tc = google.accounts.oauth2.initTokenClient({
+        client_id: SYNC.id, scope: wantShare ? SCOPE_SHARE : SCOPE,
+        callback: function (r) {
+          if (r.error) {
+            if (!interactive || SYNC.last || SYNC.email) needsRecon = true; /* sessão do Google acabou ou permissão revogada */
+            return done(r.error);
+          }
+          setToken(r.access_token, Date.now() + (r.expires_in || 3600) * 1000, r.scope || (wantShare ? SCOPE_SHARE : SCOPE));
+          needsRecon = false; armTap = false;
+          scheduleRenew(); fetchAccount();
+          done();
+        },
+        error_callback: function (e) {
+          var type = (e && e.type) || 'erro';
+          if (!interactive && type === 'popup_failed_to_open' && !wasTap) { armTapRetry(); return done('pendente', true); }
+          if (!interactive || SYNC.last || SYNC.email) needsRecon = true;
+          done(type);
+        }
+      });
+      var req = { prompt: interactive ? '' : 'none' }; /* 'none': renova sem mostrar tela nenhuma */
+      if (SYNC.email) req.hint = SYNC.email; /* renova na mesma conta, sem escolher de novo */
+      if (!interactive) timer = setTimeout(function () { armTapRetry(); done('pendente', true); }, 20000);
+      tc.requestAccessToken(req);
+    }, function (m) { fin(m, true); });
   }
   function api(url, o) {
     o = o || {}; o.headers = Object.assign({ Authorization: 'Bearer ' + token }, o.headers || {});
+    /* ao sair do app, pede ao navegador para concluir o envio mesmo fechando */
+    if (exiting && (!o.body || new Blob([o.body]).size < 60000)) o.keepalive = true;
     return fetch(url, o).then(function (r) {
       if (r.status === 401) setToken(null);
-      if (!r.ok) throw new Error('Drive ' + r.status);
+      if (!r.ok) { var er = new Error('Drive ' + r.status); er.status = r.status; throw er; }
       return r;
     });
   }
@@ -1782,42 +2059,578 @@ img.fig.f5 { height: 5.2em; }
   /* aplica o que veio do Drive, inclusive se houver uma nota aberta */
   function apply(m) {
     notes = m.notes; localDel = m.del; save(); saveDel();
+    if (shareNote) shareNote = byId(shareNote.id) || shareNote;
     if (cur) {
       var x = byId(cur.id);
       if (!x || x.x) { cur = null; disarm(); popQuiet(); hideEditor(); }
       else if (x !== cur) { /* a nota aberta foi alterada em outro aparelho */
-        cur = x; paintPin(); ttl.value = x.t; ed.innerHTML = x.h; if (renovarFigs(ed)) x.h = ed.innerHTML; updateEmpty(); paint(); when.textContent = fmt(x.u); hist = [snap()]; hi = 0; paintHist();
+        cur = x; paintPin(); paintShareBtn(); paintShareBar(); if (!canEditNote(x)) setEditing(false); ttl.value = x.t; ed.innerHTML = x.h; if (renovarFigs(ed)) x.h = ed.innerHTML; updateEmpty(); paint(); when.textContent = fmt(x.u); hist = [snap()]; hi = 0; paintHist();
       }
     }
     render();
   }
-  function sync(interactive) {
-    if (!ready || !on()) return;
+  function sync(interactive, retried, cb) {
+    if (cb) syncCbs.push(cb);
+    function flushCbs() { var c = syncCbs; syncCbs = []; c.forEach(function (f) { try { f(); } catch (e) {} }); }
+    if (!ready || !on()) { flushCbs(); return; }
+    if (!interactive && needsRecon) { pending = true; paintSync(); flushCbs(); return; } /* esperando o toque em Reconectar, sem tentar sozinho toda hora */
     if (syncing) { again = true; return; }
+    if (!navigator.onLine) { pending = true; lastErr = SEMNET; paintSync(); flushCbs(); return; }
     syncing = true; again = false; lastErr = ''; paintSync();
-    function end() { syncing = false; paintSync(); if (again) sync(false); }
+    function end() { syncing = false; paintSync(); if (again) { again = false; sync(false); } else flushCbs(); }
     getToken(interactive, function (err, plain) {
-      if (err) { lastErr = plain ? err : errText(err); again = false; return end(); }
-      findFile().then(function (id) {
+      if (err) {
+        pending = true;
+        lastErr = (needsRecon || err === 'pendente') ? '' : plain ? err : errText(err);
+        if (interactive && !SYNC.last && !SYNC.email) { SYNC.on = false; needsRecon = false; pending = false; saveSync(); } /* primeiro login cancelado */
+        return end();
+      }
+      var handed = false, sharedErr = '';
+      fetchAccount().then(findFile).then(function (id) {
         return (id ? readFile(id) : Promise.resolve({ notes: [], del: {} })).then(function (remote) {
           flush();
           var rn = remote.notes || [], rd = remote.del || {};
           var m = merge(rn, rd);
-          var out = canon(m.notes, m.del);
           apply(m);
-          if (out !== canon(rn, rd)) return writeFile(id, out);
+          /* notas compartilhadas sincronizam junto: baixa o que os outros editaram e envia o que você editou */
+          return syncShared().then(function (res) {
+            sharedErr = (res && res.err) || '';
+            var out = canon(notes, localDel);
+            if (out !== canon(rn, rd)) return writeFile(id, out);
+          });
         });
-      }).then(function () { SYNC.last = Date.now(); saveSync(); })
-        .catch(function (e) { lastErr = token ? 'Erro ao sincronizar (' + e.message + '). Será tentado de novo.' : ''; })
-        .then(end);
-    });
+      }).then(function () {
+        SYNC.last = Date.now(); needsRecon = false; saveSync(); fetchAccount();
+        if (sharedErr) { pending = true; lastErr = sharedErr; } else pending = false;
+      })
+        .catch(function (e) {
+          pending = true;
+          if (!token && !retried && on()) { handed = true; syncing = false; sync(false, true); return; } /* acesso venceu no meio: renova em silêncio e tenta de novo */
+          lastErr = 'Erro ao sincronizar (' + e.message + '). Será tentado de novo.';
+        })
+        .then(function () { if (!handed) end(); });
+    }, needShareScope());
   }
   function scheduleSync() {
     if (!on()) return;
-    clearTimeout(syncT); syncT = setTimeout(function () { sync(false); }, 3000);
+    if (!pending) { pending = true; paintSync(); }
+    clearTimeout(syncT); syncT = setTimeout(function () { sync(false); }, 2500);
   }
 
-  $('#cloudBtn').onclick = function () { loadGis(function () {}, function () {}); /* deixa o login pronto para o toque */ cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false; };
+  /* ---------- notas compartilhadas pelo Google Drive ----------
+     A nota compartilhada vira um arquivo JSON no Drive do dono (fora da pasta
+     oculta do app, que não pode ser compartilhada). Quem tem permissão no
+     arquivo abre a mesma nota no app; vale a edição mais recente. */
+  var APP_URL = 'https://betocabral.github.io/minhas-anotacoes/';
+  var INVKEY = 'minhas-anotacoes-convite';
+  var shareNote = null, linkChoice = 'reader', emailChoice = 'reader', shareBusy = false;
+  var pendingInvite = '';
+  try { pendingInvite = localStorage.getItem(INVKEY) || ''; } catch (e) {}
+  (function () { /* chegou por um link de convite (#nota=...) */
+    var m = /[#?&]nota=([-\w]+)/.exec(location.hash + ' ' + location.search);
+    if (m) {
+      pendingInvite = m[1];
+      try { localStorage.setItem(INVKEY, pendingInvite); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+  })();
+  function canEditNote(n) { return !n || !n.sh || n.sh.role !== 'reader'; }
+  function roleTxt(role) { return role === 'owner' ? 'dono' : role === 'writer' ? 'pode editar' : 'pode ver'; }
+  function me() { return { email: SYNC.email || '', name: SYNC.name || '' }; }
+  function byTxt(by) { return by && (by.name || by.email) ? (by.name || by.email) : 'outra pessoa'; }
+  function parseFid(text) {
+    text = String(text || '');
+    var m = /[#?&]nota=([-\w]+)/.exec(text) || /MA-NOTA:([-\w]+)/i.exec(text) || /\/file\/d\/([-\w]+)/.exec(text);
+    if (m) return m[1];
+    var toks = text.match(/[-\w]{25,}/g) || [];
+    toks = toks.filter(function (t) { return /[0-9_-]/.test(t); }).sort(function (a, b) { return b.length - a.length; });
+    return toks[0] || '';
+  }
+  function showToast(msg) {
+    toast.querySelector('span').textContent = msg;
+    $('#undo').hidden = true; toast.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { toast.hidden = true; }, 5000);
+  }
+  function paintShareBtn() {
+    var b = $('#shareBtn'), sh = cur && cur.sh;
+    b.classList.toggle('shared', !!sh);
+    b.setAttribute('aria-label', sh ? 'Nota compartilhada: ver quem tem acesso' : 'Compartilhar nota');
+    b.title = sh ? 'Nota compartilhada' : 'Compartilhar nota';
+  }
+  function paintShareBar() {
+    var bar = $('#shareBar'), n = cur;
+    if (!n || !n.sh) { bar.hidden = true; $('#ncolor').disabled = false; layoutTop(); return; }
+    var t;
+    if (n.sh.lost) t = 'Nota compartilhada, mas o acesso foi removido ou o arquivo saiu do Drive. Você ficou com esta cópia.';
+    else if (n.sh.role === 'owner') t = 'Você compartilhou esta nota' + (n.sh.link ? ' • link ativo (' + roleTxt(n.sh.link) + ')' : '') + '. Toque nas pessoas para gerenciar.';
+    else t = 'Compartilhada por ' + (n.sh.owner || byTxt(n.sh.by)) + ' • ' + (n.sh.role === 'reader' ? 'você só pode ver' : 'você pode editar');
+    $('#shareBarTxt').textContent = t;
+    bar.hidden = false;
+    $('#ncolor').disabled = !canEditNote(n);
+    layoutTop();
+  }
+  function showShareWarn(msg) { $('#shareWarnTxt').textContent = msg; $('#shareWarn').hidden = false; layoutTop(); }
+  function hideShareWarn() { $('#shareWarn').hidden = true; }
+  $('#shareWarnOk').onclick = function () { hideShareWarn(); layoutTop(); };
+
+  function friendlyDrive(e) {
+    if (e && (e.status === 403 || e.status === 404)) return 'O Google não liberou o acesso a esta nota. Confira se você entrou com a conta certa e se o compartilhamento continua ativo.';
+    if (!navigator.onLine) return SEMNET;
+    return 'Não deu certo agora (' + ((e && e.message) || e) + '). Tente de novo em instantes.';
+  }
+  /* garante conta conectada com a permissão de compartilhar (pede uma vez só) */
+  function ensureGoogle(cb) {
+    if (!on()) { SYNC.on = true; SYNC.id = CFG; saveSync(); }
+    getToken(true, function (err, plain) {
+      if (err) {
+        if (!SYNC.last && !SYNC.email) { SYNC.on = false; needsRecon = false; saveSync(); paintSync(); }
+        return cb(plain ? err : errText(err));
+      }
+      fetchAccount().then(function () { cb(); });
+    }, true);
+  }
+  function apiJson(url, o) { return api(url, o).then(function (r) { return r.json(); }); }
+  function contentHash(x) {
+    var str = x.t + '\u0001' + x.h + '\u0001' + x.c, h1 = 5381, h2 = 52711;
+    for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = ((h1 * 33) ^ ch) >>> 0; h2 = ((h2 * 31) + ch) >>> 0; }
+    return h1.toString(36) + '.' + h2.toString(36) + '.' + str.length;
+  }
+  function sharedData(n) {
+    return JSON.stringify({ v: 1, kind: 'minhas-anotacoes-nota', id: n.id, t: n.t, h: n.h, c: n.c, u: n.u, by: me() });
+  }
+  function cleanShared(j) {
+    if (!j || typeof j !== 'object' || typeof j.h !== 'string' || typeof j.t !== 'string') return null;
+    if (j.kind && j.kind !== 'minhas-anotacoes-nota') return null;
+    return {
+      id: typeof j.id === 'string' ? j.id : '', t: j.t.slice(0, 500),
+      h: limpaHtml(j.h, true), /* texto de outra pessoa entra limpo, sem código escondido */
+      c: Math.max(0, Math.min(COLORS.length - 1, +j.c || 0)),
+      u: +j.u || Date.now(), by: j.by && typeof j.by === 'object' ? j.by : {}
+    };
+  }
+  function driveMeta(fid) {
+    return apiJson('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid) +
+      '?fields=id,name,trashed,capabilities(canEdit,canShare),owners(emailAddress,displayName)');
+  }
+  function driveContent(fid) {
+    return api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid) + '?alt=media')
+      .then(function (r) { return r.json(); }).then(cleanShared);
+  }
+  function roleFromMeta(meta) {
+    var owner = meta.owners && meta.owners[0] ? (meta.owners[0].emailAddress || '') : '';
+    if (owner && SYNC.email && owner.toLowerCase() === SYNC.email.toLowerCase()) return { role: 'owner', owner: owner };
+    return { role: meta.capabilities && meta.capabilities.canEdit ? 'writer' : 'reader', owner: owner };
+  }
+  /* cria ou atualiza o arquivo da nota no Drive (visível no Drive do dono) */
+  function writeSharedFile(n) {
+    var fid = n.sh && n.sh.fid;
+    var meta = { name: 'Minhas Anotações — ' + (n.t.trim() || 'Sem título') + '.json', mimeType: 'application/json',
+      description: 'Nota compartilhada do app Minhas Anotações. Abra pelo app, com o link ou código de convite.',
+      appProperties: { maNota: n.id } };
+    var bd = 'minhas_anotacoes_nota_' + Date.now();
+    var body = '--' + bd + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) +
+      '\r\n--' + bd + '\r\nContent-Type: application/json\r\n\r\n' + sharedData(n) + '\r\n--' + bd + '--';
+    var url = 'https://www.googleapis.com/upload/drive/v3/files' + (fid ? '/' + encodeURIComponent(fid) : '') + '?uploadType=multipart&fields=id';
+    return apiJson(url, { method: fid ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body: body })
+      .then(function (j) { return (j && j.id) || fid; });
+  }
+  function ensureSharedFile(n) {
+    if (n.sh && n.sh.fid) return Promise.resolve(n.sh.fid);
+    return writeSharedFile(n).then(function (fid) {
+      n.sh = { fid: fid, role: 'owner', link: null, people: [], base: n.u, hash: contentHash(n), by: me(), owner: SYNC.email || '' };
+      n.shMu = Date.now(); save(); render(); paintShareBtn(); paintShareBar(); scheduleSync();
+      return fid;
+    });
+  }
+  function listPerms(n) {
+    return apiJson('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(n.sh.fid) +
+      '/permissions?fields=permissions(id,type,role,emailAddress,displayName)').then(function (j) {
+      var perms = (j && j.permissions) || [], link = null, linkPid = '';
+      perms.forEach(function (pm) { if (pm.type === 'anyone') { link = pm.role; linkPid = pm.id; } });
+      n.sh.link = link; n.sh.linkPid = linkPid;
+      n.sh.people = perms.filter(function (pm) { return pm.type === 'user' && pm.role !== 'owner'; })
+        .map(function (pm) { return { id: pm.id, email: pm.emailAddress || '', name: pm.displayName || '', role: pm.role }; });
+      n.shMu = Date.now(); save();
+      return perms;
+    });
+  }
+  function permUrl(fid, pid) {
+    return 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fid) + '/permissions' + (pid ? '/' + encodeURIComponent(pid) : '');
+  }
+  function inviteText(n) {
+    return 'Nota compartilhada no Minhas Anotações: “' + (n.t.trim() || 'Sem título') + '”\n' +
+      'Abra o link, entre com sua conta Google e a nota aparece no seu app:\n' +
+      APP_URL + '#nota=' + n.sh.fid + '\n' +
+      'Se preferir, abra o app, toque na engrenagem, em “Abrir nota compartilhada com código” e cole:\n' +
+      'MA-NOTA:' + n.sh.fid;
+  }
+  function copyText(txt, okMsg) {
+    function done() { showToast(okMsg || 'Convite copiado. Cole no WhatsApp.'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { showToast('Selecione o convite e copie manualmente.'); }
+      ta.remove();
+    }
+  }
+
+  /* sincroniza uma nota compartilhada: baixa, envia ou resolve pelo horário */
+  function syncSharedOne(n) {
+    var fid = n.sh.fid;
+    return driveMeta(fid).then(function (meta) {
+      if (meta.trashed) { var e = new Error('Drive 404'); e.status = 404; throw e; }
+      var info = roleFromMeta(meta);
+      return driveContent(fid).then(function (r) {
+        if (!r) return { changed: false, err: 'Uma nota compartilhada veio num formato estranho e não foi mexida.' };
+        var base = n.sh.base || 0, changed = false;
+        var localChanged = n.sh.hash ? contentHash(n) !== n.sh.hash : n.u > base;
+        var remoteChanged = n.sh.hash ? contentHash(r) !== n.sh.hash : r.u > base;
+        if (n.sh.role !== info.role || n.sh.owner !== info.owner || n.sh.lost) {
+          n.sh.role = info.role; n.sh.owner = info.owner; delete n.sh.lost; n.shMu = Date.now(); changed = true;
+          if (cur && cur.id === n.id) { if (!canEditNote(n)) setEditing(false); paintShareBar(); }
+        }
+        function applyRemote() {
+          var wasCur = cur && cur.id === n.id, wasEditing = editing;
+          n.t = r.t; n.h = r.h; n.c = r.c; n.u = r.u; n.sh.base = r.u; n.sh.by = r.by; n.shMu = Date.now(); changed = true;
+          if (wasCur) {
+            cur = n; ttl.value = n.t; ed.innerHTML = n.h; if (renovarFigs(ed)) n.h = ed.innerHTML;
+            updateEmpty(); paint(); when.textContent = fmt(n.u); hist = [snap()]; hi = 0; paintHist(); paintShareBar();
+            if (wasEditing || localChanged) showShareWarn(byTxt(r.by) + ' editou esta nota enquanto você estava nela. Valeu a edição mais recente, que é a que está na tela.');
+            else showShareWarn('Nota atualizada por ' + byTxt(r.by) + '.');
+          }
+          n.sh.hash = contentHash(n);
+        }
+        if (info.role === 'reader') {
+          if (remoteChanged || localChanged) { applyRemote(); return { changed: true }; }
+          return { changed: changed };
+        }
+        if (remoteChanged && r.u >= n.u) { applyRemote(); return { changed: true }; }
+        if (localChanged || (remoteChanged && r.u < n.u)) {
+          var conflito = remoteChanged && cur && cur.id === n.id;
+          return writeSharedFile(n).then(function () {
+            n.sh.base = n.u; n.sh.hash = contentHash(n); n.sh.by = me(); n.shMu = Date.now();
+            if (conflito) showShareWarn('Outra pessoa também editou esta nota, mas a sua edição é a mais recente e foi a que ficou.');
+            return { changed: true };
+          });
+        }
+        if (n.sh.base !== Math.max(base, r.u) || !n.sh.hash) { n.sh.base = Math.max(base, r.u); n.sh.hash = contentHash(n); changed = true; }
+        return { changed: changed };
+      });
+    }).catch(function (e) {
+      if (e && (e.status === 403 || e.status === 404)) {
+        if (!n.sh.lost) {
+          n.sh.lost = 1; n.shMu = Date.now();
+          if (cur && cur.id === n.id) { paintShareBar(); showShareWarn('O acesso a esta nota compartilhada foi removido. Você ficou com esta cópia, sem atualizações.'); }
+          return { changed: true };
+        }
+        return { changed: false };
+      }
+      return { changed: false, err: 'Uma nota compartilhada não sincronizou agora. Será tentado de novo.' };
+    });
+  }
+  function syncShared() {
+    var list = notes.filter(function (n) { return n.sh && n.sh.fid && !n.x; });
+    if (!list.length) return Promise.resolve({ changed: false, err: '' });
+    var changed = false, err = '';
+    return list.reduce(function (chain, n) {
+      return chain.then(function () {
+        return syncSharedOne(n).then(function (res) { if (res.changed) changed = true; if (res.err && !err) err = res.err; });
+      });
+    }, Promise.resolve()).then(function () {
+      if (changed) { save(); render(); paintShareBtn(); paintShareBar(); if (!$('#share').hidden) paintShare(); }
+      return { changed: changed, err: err };
+    });
+  }
+  function trashSharedFile(n) { /* apagar de vez (dono): o arquivo sai do Drive e todos perdem o acesso */
+    if (!valid() || !hasShareScope() || !n.sh || !n.sh.fid) return;
+    api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(n.sh.fid),
+      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) }).catch(function () {});
+  }
+
+  /* ---------- tela de compartilhar ---------- */
+  function shareStatus(msg, kind) {
+    var el = $('#shareSt'); el.textContent = msg || '';
+    el.className = 'st' + (kind ? ' ' + kind : '');
+  }
+  function paintSeg(el, val) {
+    el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === val); });
+  }
+  function paintShare() {
+    var n = shareNote;
+    if (!n) return;
+    var fresh = byId(n.id); if (fresh) shareNote = n = fresh;
+    var sh = n.sh, owner = !sh || sh.role === 'owner';
+    $('#shareTitle').textContent = sh ? 'Nota compartilhada' : 'Compartilhar nota';
+    $('#shareConnect').hidden = on();
+    $('#shareMain').hidden = !on();
+    $('#shareCloseRow').hidden = on();
+    if (!on()) {
+      shareStatus('Para compartilhar, conecte sua conta Google primeiro. É ela que guarda a nota e libera o acesso para as pessoas.');
+      return;
+    }
+    if (!shareBusy) {
+      if (sh && sh.lost) shareStatus('O acesso a esta nota foi removido. Você ficou com esta cópia.', 'err');
+      else if (sh && owner) shareStatus('Compartilhada por você' + (SYNC.email ? ' (' + SYNC.email + ')' : '') + '. Quem tiver acesso vê as alterações ao abrir ou voltar ao app.', 'ok');
+      else if (sh) shareStatus('Compartilhada por ' + (sh.owner || byTxt(sh.by)) + '. Você ' + (sh.role === 'reader' ? 'só pode ver; as alterações chegam ao abrir ou voltar ao app.' : 'pode editar; suas alterações vão para todo mundo.'), 'ok');
+      else shareStatus('Escolha: link de convite para mandar no WhatsApp, ou convidar e-mails específicos. Dá para usar os dois.');
+    }
+    $('#inviteBox').hidden = !sh;
+    if (sh) {
+      var txt = inviteText(n);
+      $('#inviteText').value = txt;
+      $('#waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+      $('#shareInvite').hidden = !navigator.share;
+    }
+    $('#shareOwner').hidden = !owner;
+    if (owner) {
+      if (sh && sh.link) linkChoice = sh.link;
+      paintSeg($('#linkSeg'), linkChoice);
+      paintSeg($('#emailSeg'), emailChoice);
+      $('#linkBtn').textContent = !sh ? 'Criar link de convite' : sh.link ? 'Atualizar link' : 'Ativar link de convite';
+      $('#linkOff').hidden = !(sh && sh.link);
+    }
+    var people = sh && sh.people ? sh.people : [];
+    $('#peopleSec').hidden = !(sh && (people.length || (owner && sh.link)));
+    var box = $('#peopleList'); box.replaceChildren();
+    if (sh && sh.link) {
+      var lp = document.createElement('div'); lp.className = 'person';
+      lp.innerHTML = '<span>Qualquer pessoa com o link<small>' + roleTxt(sh.link) + '</small></span>';
+      box.appendChild(lp);
+    }
+    people.forEach(function (pm) {
+      var d = document.createElement('div'); d.className = 'person';
+      var sp = document.createElement('span');
+      sp.textContent = pm.name || pm.email;
+      var sm = document.createElement('small'); sm.textContent = (pm.name && pm.email ? pm.email + ' • ' : '') + roleTxt(pm.role);
+      sp.appendChild(sm); d.appendChild(sp);
+      if (owner) {
+        var rm = document.createElement('button'); rm.className = 'btn danger'; rm.textContent = 'Remover';
+        rm.onclick = function () { removePerson(pm); };
+        d.appendChild(rm);
+      }
+      box.appendChild(d);
+    });
+    $('#shareSyncBtn').hidden = !sh;
+    $('#stopShare').hidden = !(sh && owner);
+    $('#leaveShare').hidden = !(sh && !owner);
+    ['linkBtn', 'linkOff', 'emailBtn', 'shareSyncBtn', 'copyInvite'].forEach(function (id) { $('#' + id).disabled = shareBusy; });
+  }
+  function shareWork(msg, fn, doneMsg) {
+    if (shareBusy) return;
+    shareBusy = true; shareStatus(msg); paintShare();
+    ensureGoogle(function (err) {
+      if (err) { shareBusy = false; shareStatus(err, 'err'); paintShare(); return; }
+      fn().then(function (res) {
+        shareBusy = false; save(); render(); paintShareBtn(); paintShareBar(); paintShare();
+        if (res && res.msg) shareStatus(res.msg, res.kind || 'ok');
+        else if (doneMsg) shareStatus(doneMsg, 'ok');
+        scheduleSync();
+      }).catch(function (e) {
+        shareBusy = false; shareStatus(friendlyDrive(e), 'err'); paintShare();
+      });
+    });
+  }
+  function openShare() {
+    if (!cur) return;
+    flush(); save(); shareNote = cur;
+    if (cur.sh && cur.sh.link) linkChoice = cur.sh.link;
+    pushView(); $('#share').hidden = false; paintShare();
+    if (on() && cur.sh) sync(false, false, function () { /* traz acesso e alterações recentes */
+      if (shareNote && shareNote.sh && shareNote.sh.role === 'owner' && valid() && hasShareScope()) {
+        listPerms(shareNote).then(function () { save(); paintShare(); }).catch(function () {});
+      } else paintShare();
+    });
+  }
+  $('#shareBtn').onclick = openShare;
+  $('#shareClose').onclick = $('#shareClose2').onclick = goBack;
+  $('#share').addEventListener('click', function (e) { if (e.target === this) goBack(); });
+  $('#shareConnectBtn').onclick = function () {
+    shareStatus('Abrindo o login do Google…');
+    ensureGoogle(function (err) {
+      if (err) { shareStatus(err, 'err'); paintShare(); return; }
+      paintSync(); paintShare(); scheduleSync();
+      shareStatus('Conta conectada' + (SYNC.email ? ' como ' + SYNC.email : '') + '. Agora escolha o link ou convide por e-mail.', 'ok');
+    });
+  };
+  $('#linkSeg').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { linkChoice = b.getAttribute('data-v'); paintSeg($('#linkSeg'), linkChoice); };
+  });
+  $('#emailSeg').querySelectorAll('button').forEach(function (b) {
+    b.onclick = function () { emailChoice = b.getAttribute('data-v'); paintSeg($('#emailSeg'), emailChoice); };
+  });
+  $('#linkBtn').onclick = function () {
+    var n = shareNote, role = linkChoice;
+    shareWork('Criando o link no seu Google Drive…', function () {
+      return ensureSharedFile(n).then(function () { return listPerms(n).catch(function () {}); }).then(function () {
+        if (n.sh.linkPid) {
+          return api(permUrl(n.sh.fid, n.sh.linkPid), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: role }) });
+        }
+        return api(permUrl(n.sh.fid) + '?sendNotificationEmail=false', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'anyone', role: role }) });
+      }).then(function () { return listPerms(n); });
+    }, 'Link pronto (' + roleTxt(role) + '). Copie o convite e mande no WhatsApp.');
+  };
+  $('#linkOff').onclick = function () {
+    var n = shareNote;
+    shareWork('Desativando o link…', function () {
+      return api(permUrl(n.sh.fid, n.sh.linkPid), { method: 'DELETE' }).then(function () { return listPerms(n); });
+    }, 'Link desativado. Quem foi convidado por e-mail continua com acesso.');
+  };
+  $('#emailBtn').onclick = function () {
+    var n = shareNote, role = emailChoice;
+    var emails = $('#inviteEmails').value.split(/[\s,;]+/).map(function (x) { return x.trim().toLowerCase(); })
+      .filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var bad = emails.filter(function (x) { return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
+    if (!emails.length || bad.length) { shareStatus('Confira os e-mails: ' + (bad.join(', ') || 'digite pelo menos um e-mail') + '.', 'err'); return; }
+    shareWork('Convidando ' + emails.join(', ') + '…', function () {
+      return ensureSharedFile(n).then(function () { return listPerms(n).catch(function () {}); }).then(function () {
+        var falhas = [], jaTem = {};
+        (n.sh.people || []).forEach(function (pm) { if (pm.email) jaTem[pm.email.toLowerCase()] = pm; });
+        var aviso = 'Você foi convidado para a nota “' + (n.t.trim() || 'Sem título') + '” no app Minhas Anotações. Abra o convite que o dono mandar, entre com este e-mail e a nota aparece no seu app.';
+        return emails.reduce(function (chain, email) {
+          return chain.then(function () {
+            var req = jaTem[email]
+              ? api(permUrl(n.sh.fid, jaTem[email].id), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: role }) })
+              : api(permUrl(n.sh.fid) + '?sendNotificationEmail=true&emailMessage=' + encodeURIComponent(aviso),
+                  { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type: 'user', role: role, emailAddress: email }) });
+            return req.catch(function () { falhas.push(email); });
+          });
+        }, Promise.resolve()).then(function () {
+          return listPerms(n).then(function () {
+            if (falhas.length === emails.length) throw new Error('o Google não aceitou o convite para ' + falhas.join(', '));
+            $('#inviteEmails').value = falhas.join(', ');
+            if (falhas.length) return { msg: 'Convite enviado, menos para: ' + falhas.join(', ') + '. Confira se o e-mail está certo.', kind: 'err' };
+          });
+        });
+      });
+    }, 'Convite enviado (' + roleTxt(role) + '). Mande também o convite com o link do app, para a pessoa abrir a nota.');
+  };
+  function removePerson(pm) {
+    var n = shareNote;
+    shareWork('Removendo ' + (pm.email || pm.name) + '…', function () {
+      return api(permUrl(n.sh.fid, pm.id), { method: 'DELETE' }).then(function () { return listPerms(n); });
+    }, (pm.email || pm.name) + ' não tem mais acesso a esta nota.');
+  }
+  $('#copyInvite').onclick = function () { if (shareNote && shareNote.sh) copyText(inviteText(shareNote)); };
+  $('#shareInvite').onclick = function () {
+    if (!shareNote || !shareNote.sh) return;
+    navigator.share({ title: 'Nota compartilhada', text: inviteText(shareNote) }).catch(function () {});
+  };
+  $('#shareSyncBtn').onclick = function () {
+    shareStatus('Atualizando…');
+    ensureGoogle(function (err) {
+      if (err) { shareStatus(err, 'err'); return; }
+      sync(false, false, function () { paintShare(); shareStatus('Atualizado às ' + hora(Date.now()) + '.', 'ok'); });
+    });
+  };
+  twice($('#stopShare'), 'Parar de compartilhar', function () {
+    var n = shareNote;
+    shareWork('Encerrando o compartilhamento…', function () {
+      return listPerms(n).then(function (perms) {
+        return perms.filter(function (pm) { return pm.role !== 'owner'; }).reduce(function (chain, pm) {
+          return chain.then(function () { return api(permUrl(n.sh.fid, pm.id), { method: 'DELETE' }).catch(function () {}); });
+        }, Promise.resolve());
+      }).then(function () {
+        return api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(n.sh.fid),
+          { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+      }).then(function () {
+        delete n.sh; n.shMu = Date.now();
+      });
+    }, 'Compartilhamento encerrado. A nota continua só sua, neste aparelho e na sua conta.');
+  });
+  twice($('#leaveShare'), 'Sair da nota compartilhada', function () {
+    var n = shareNote;
+    shareWork('Saindo da nota…', function () {
+      /* tenta tirar a própria permissão; se não der, sai só daqui, sem apagar para os outros */
+      return listPerms(n).then(function (perms) {
+        var mine = perms.filter(function (pm) { return pm.emailAddress && SYNC.email && pm.emailAddress.toLowerCase() === SYNC.email.toLowerCase(); })[0];
+        return mine ? api(permUrl(n.sh.fid, mine.id), { method: 'DELETE' }).catch(function () {}) : null;
+      }).catch(function () {}).then(function () {
+        tomb(n.id);
+        notes = notes.filter(function (x) { return x.id !== n.id; });
+        save(); render(); scheduleSync();
+        $('#share').hidden = true; popQuiet();
+        if (cur && cur.id === n.id) { cur = null; disarm(); hideEditor(); popQuiet(); }
+        showToast('Você saiu da nota compartilhada. Ela continua com as outras pessoas.');
+      });
+    });
+  });
+
+  /* ---------- entrar numa nota compartilhada ---------- */
+  function joinStatus(msg, kind) {
+    var el = $('#joinSt'); el.textContent = msg;
+    el.className = 'st' + (kind ? ' ' + kind : '');
+  }
+  function paintJoin() {
+    var fid = parseFid($('#joinCode').value);
+    $('#joinBtn').textContent = on() ? 'Abrir nota compartilhada' : 'Entrar com Google e abrir';
+    var d = $('#driveOpen');
+    d.hidden = !fid;
+    if (fid) d.href = 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view';
+    if (on() && SYNC.email) joinStatus('Conectado como ' + SYNC.email + '. Se o convite foi por e-mail, precisa ser esse mesmo e-mail.');
+  }
+  function openJoin(fid) {
+    if (fid) $('#joinCode').value = 'MA-NOTA:' + fid;
+    pushView(); $('#join').hidden = false; paintJoin();
+  }
+  $('#joinCode').addEventListener('input', paintJoin);
+  $('#joinOpenBtn').onclick = function () { openJoin(pendingInvite); };
+  $('#joinOpenBtn2').onclick = function () { openJoin(pendingInvite); };
+  $('#join').addEventListener('click', function (e) { if (e.target === this) goBack(); });
+  $('#joinLater').onclick = function () {
+    pendingInvite = '';
+    try { localStorage.removeItem(INVKEY); } catch (e) {}
+    goBack();
+  };
+  $('#joinBtn').onclick = function () {
+    var fid = parseFid($('#joinCode').value);
+    if (!fid) { joinStatus('Cole o código ou o link do convite primeiro.', 'err'); return; }
+    $('#joinBtn').disabled = true;
+    joinStatus(on() ? 'Abrindo a nota…' : 'Entrando com o Google… depois a nota abre sozinha.');
+    ensureGoogle(function (err) {
+      if (err) { $('#joinBtn').disabled = false; joinStatus(err, 'err'); paintJoin(); return; }
+      paintSync();
+      driveMeta(fid).then(function (meta) {
+        if (meta.trashed) { var e = new Error('Drive 404'); e.status = 404; throw e; }
+        var info = roleFromMeta(meta);
+        return driveContent(fid).then(function (r) {
+          if (!r) throw new Error('esse arquivo não é uma nota do Minhas Anotações');
+          var n = notes.filter(function (x) { return x.sh && x.sh.fid === fid; })[0];
+          if (!n) {
+            var id = r.id && !byId(r.id) ? r.id : uid();
+            n = { id: id, c: r.c, u: r.u, t: r.t, h: r.h };
+            notes.unshift(n);
+          }
+          delete n.x;
+          if (r.u >= n.u) { n.t = r.t; n.h = r.h; n.c = r.c; n.u = r.u; }
+          n.sh = { fid: fid, role: info.role, link: n.sh ? n.sh.link : null, people: n.sh ? n.sh.people : [],
+            base: Math.max(r.u, n.sh && n.sh.base || 0), hash: contentHash(r), by: r.by, owner: info.owner };
+          if (n.u > r.u && info.role !== 'reader') n.sh.base = r.u; /* edição local mais nova sobe na sincronização */
+          n.shMu = Date.now();
+          pendingInvite = '';
+          try { localStorage.removeItem(INVKEY); } catch (e) {}
+          save(); render(); scheduleSync();
+          $('#joinBtn').disabled = false;
+          $('#join').hidden = true; popQuiet();
+          openNote(n);
+          showToast(info.role === 'reader' ? 'Nota compartilhada adicionada. Você só pode ver.' : 'Nota compartilhada adicionada. Você pode editar.');
+        });
+      }).catch(function (e) {
+        $('#joinBtn').disabled = false;
+        joinStatus(friendlyDrive(e) + (SYNC.email ? ' Você entrou como ' + SYNC.email + '.' : ''), 'err');
+        paintJoin();
+      });
+    });
+  };
+
+  $('#cloudBtn').onclick = function () {
+    if (on() && needsRecon && !syncing) { sync(true); return; } /* botão "Reconectar": um toque e pronto */
+    loadGis(function () {}, function () {}); /* deixa o login pronto para o toque */
+    cid.value = SYNC.id || ''; paintSync(); pushView(); sheet.hidden = false;
+  };
   $('#sheetClose').onclick = goBack;
   sheet.addEventListener('click', function (e) { if (e.target === sheet) goBack(); });
   $('#syncBtn').onclick = function () {
@@ -1828,25 +2641,33 @@ img.fig.f5 { height: 5.2em; }
   };
   $('#offBtn').onclick = function () {
     try { if (token && window.google) google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
-    setToken(null); SYNC.on = false; lastErr = ''; saveSync(); paintSync();
+    setToken(null); SYNC.on = false; SYNC.email = ''; SYNC.name = '';
+    lastErr = ''; pending = false; needsRecon = false; armTap = false; clearTimeout(renewT);
+    saveSync(); paintSync();
   };
-  window.addEventListener('online', scheduleSync);
+  window.addEventListener('online', function () { if (on()) sync(false); }); /* a internet voltou: sincroniza o que ficou pendente */
   setInterval(function () { if (!document.hidden) sync(false); }, 120000);
 
   $('#add').disabled = true; paintSync();
   load().then(function (a) {
     notes = a; ready = true; $('#add').disabled = false; save(); buildChips(); render();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-    if (on()) sync(false);
+    if (on()) { loadGis(function () {}, function () {}); scheduleRenew(); sync(false); } /* entrou no app: renova em silêncio e sincroniza */
+    if (pendingInvite) openJoin(pendingInvite); /* chegou por um link de convite */
   });
-  /* ao sair do app salva e envia; ao voltar busca o que mudou */
+  /* ao voltar para o app busca o que mudou; ao sair envia o que estiver pendente */
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { flush(); save(); }
-    clearTimeout(syncT); sync(false);
+    if (document.hidden) {
+      flush(); save(); clearTimeout(syncT);
+      if (on() && pending) { exiting = true; sync(false); }
+    } else { exiting = false; if (on()) sync(false); }
   });
-  window.addEventListener('pagehide', function () { flush(); save(); });
+  window.addEventListener('pagehide', function () {
+    flush(); save(); clearTimeout(syncT);
+    if (on() && pending) { exiting = true; sync(false); }
+  });
+  window.addEventListener('pageshow', function () { exiting = false; if (on()) sync(false); });
 })();
 </script>
 
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </html>
