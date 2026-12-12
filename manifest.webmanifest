@@ -1,16 +1,33 @@
 {
   "name": "Minhas Anotações",
-  "short_name": "Minhas Anotações",
-  "description": "Bloco de notas coloridas com formatação de texto.",
+  "short_name": "Anotações",
   "lang": "pt-BR",
-  "start_url": "./index.html",
-  "scope": "./",
-  "id": "./index.html",
+  "start_url": "../",
+  "scope": "../",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f3f4f7",
+  "background_color": "#10152e",
   "theme_color": "#2f5bea",
   "icons": [
+    {
+      "src": "icon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
     {
       "src": "icon-192.png",
       "sizes": "192x192",
@@ -24,7 +41,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
