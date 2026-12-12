@@ -26,7 +26,7 @@
   --accent: #2f5bea; --on-accent: #ffffff; --danger: #c93a3a; --ok: #18794e;
   --n0: #ffdf2e; --n1: #ff9e2c; --n2: #ff6b6b; --n3: #ff7eb6;
   --n4: #3ddc6e; --n5: #4da3ff; --n6: #a78bfa; --n7: #b6bdc9;
-  --n8: #ffffff; --n9: #ffd97a; --n10: #ffab7a; --n11: #ff7f6b; --n12: #aee63a; --n13: #2fe0a8; --n14: #25d0d8; --n15: #5b8cff; --n16: #d38cff; --n17: #ff5fc8; --n18: #e0b07c; --n19: #8fb8d8; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
+  --n8: #ffffff; --n9: #ffd97a; --n10: #ffab7a; --n11: #ff7f6b; --n12: #aee63a; --n13: #2fe0a8; --n14: #25d0d8; --n15: #5b8cff; --n16: #d38cff; --n17: #ff5fc8; --n18: #e0b07c; --n19: #8fb8d8; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a; --n24: #000000;
   --display: 'Bricolage Grotesque', system-ui, sans-serif;
   --body: 'Inter', system-ui, sans-serif;
 }
@@ -36,7 +36,7 @@
     --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b; --ok: #4cc38a;
     --n0: #806600; --n1: #9a4a00; --n2: #a62b2b; --n3: #a02c6b;
     --n4: #177245; --n5: #1457a8; --n6: #5b3db8; --n7: #4a505e;
-  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
+  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a; --n24: #000000;
     color-scheme: dark;
   }
 }
@@ -45,7 +45,7 @@
   --accent: #6f8dff; --on-accent: #0d1020; --danger: #ff7b7b; --ok: #4cc38a;
   --n0: #806600; --n1: #9a4a00; --n2: #a62b2b; --n3: #a02c6b;
   --n4: #177245; --n5: #1457a8; --n6: #5b3db8; --n7: #4a505e;
-  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a;
+  --n8: #26282e; --n9: #7a5c14; --n10: #a34d1f; --n11: #a83a2a; --n12: #56700a; --n13: #0d7a5c; --n14: #09707a; --n15: #2748c9; --n16: #7e2aa8; --n17: #a81a85; --n18: #7a5636; --n19: #2f5d7d; --n20: #343741; --n21: #1e40af; --n22: #147a4a; --n23: #8f1f4a; --n24: #000000;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,7 +84,7 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
   background: var(--surface); padding: 0 12px; font-size: 0.8125rem; font-weight: 500;
   box-shadow: inset 0 0 0 1px var(--line);
 }
-.chip.dot { padding: 0; width: 34px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.chip.dot { padding: 0; width: 34px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.4); }
 .chip[aria-pressed="true"] { border-color: var(--accent); }
 
 /* grade */
@@ -592,7 +592,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 <script>
 (function () {
   var KEY = 'notas-coloridas-v1';
-  var COLORS = ['Amarelo', 'Laranja', 'Vermelho', 'Rosa', 'Verde', 'Azul', 'Roxo', 'Cinza', 'Branco', 'Creme', 'Pêssego', 'Coral', 'Lima', 'Menta', 'Turquesa', 'Azul forte', 'Lilás', 'Magenta', 'Bege', 'Azul acinzentado', 'Grafite', 'Azul noite', 'Verde escuro', 'Vinho'];
+  var COLORS = ['Amarelo', 'Laranja', 'Vermelho', 'Rosa', 'Verde', 'Azul', 'Roxo', 'Cinza', 'Branco', 'Creme', 'Pêssego', 'Coral', 'Lima', 'Menta', 'Turquesa', 'Azul forte', 'Lilás', 'Magenta', 'Bege', 'Azul acinzentado', 'Grafite', 'Azul noite', 'Verde escuro', 'Vinho', 'Preto'];
   var ESCURAS = 20; /* a partir daqui o fundo é escuro e a letra fica clara */
   var TEXT = [['Padrão', 'inherit'], ['Preto', '#000000'], ['Cinza escuro', '#4b4d55'], ['Cinza', '#8b8d98'], ['Branco', '#ffffff'], ['Marrom', '#8d5a3b'],
     ['Vinho', '#8b1e3f'], ['Vermelho escuro', '#b42318'], ['Vermelho', '#e5484d'], ['Coral', '#ff7a66'], ['Laranja', '#f76b15'], ['Âmbar', '#ffa600'],
