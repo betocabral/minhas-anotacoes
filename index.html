@@ -206,7 +206,7 @@ h1 { line-height: 1.15; font-family: var(--display); font-weight: 700; font-size
   outline: none; font-size: 1.0625rem; line-height: 1.6; padding: 6px 0 40px; min-height: 220px;
   overflow-wrap: anywhere; position: relative;
 }
-.ed.empty::before { content: attr(data-ph); position: absolute; opacity: .4; pointer-events: none; }
+.ed.empty::before { content: attr(data-ph); position: absolute; left: 0; top: 6px; opacity: .4; pointer-events: none; }
 .ed h2 { font-family: var(--display); font-size: 1.35rem; margin: 0.4em 0 0.2em; }
 .ed ul, .ed ol { margin: 0.3em 0; padding-left: 1.4em; }
 .ed blockquote { margin: 0.4em 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid var(--accent); opacity: .85; }
@@ -392,6 +392,15 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 .person span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9rem; }
 .person small { display: block; color: var(--muted); font-size: 0.78rem; }
 .person .btn { height: 38px; padding: 0 12px; flex: none; }
+/* cor da nota: painel logo abaixo da barra do topo (perto da paleta), visível lendo ou editando;
+   antes ele abria dentro da barra de formatação, que fica oculta no modo leitura */
+.editor .pop.pop-top {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  width: min(760px, calc(100% - 32px)); margin: 0; max-height: 60vh; z-index: 3;
+  box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -12px rgba(0,0,0,.4);
+}
+/* com um painel aberto acima da barra de formatação, o degradê das bordas não cobre o painel */
+.toolbar-wrap:has(> .pop:not([hidden]))::before, .toolbar-wrap:has(> .pop:not([hidden]))::after { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .fab { transition: transform .12s ease; }
   .card:active, .fab:active { transform: scale(.97); }
@@ -404,7 +413,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       <img class="logo" src="data:image/webp;base64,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" width="56" height="56" alt="">
       <div class="brand-text">
         <h1>Minhas Anotações</h1>
-        <div class="app-version" id="appVersion">Versão 1.5 · Desenvolvido por: Robertocabral87</div>
+        <div class="app-version" id="appVersion">Versão 1.6 · Desenvolvido por: Robertocabral87</div>
       </div>
     </div>
     <div class="right">
@@ -495,9 +504,9 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     <h3>Cor das notas novas</h3>
     <div class="dots" id="defColor"></div>
     <h3>Outras opções</h3>
-    <label class="opt">Mostrar prévia do texto<input type="checkbox" data-key="prev"></label>
-    <label class="opt">Mostrar data da última edição<input type="checkbox" data-key="date"></label>
-    <label class="opt">Confirmar antes de apagar<input type="checkbox" data-key="ask"></label>
+    <label class="opt">Mostrar prévia do texto<input type="checkbox" data-key="prev" aria-label="Mostrar prévia do texto"></label>
+    <label class="opt">Mostrar data da última edição<input type="checkbox" data-key="date" aria-label="Mostrar data da última edição"></label>
+    <label class="opt">Confirmar antes de apagar<input type="checkbox" data-key="ask" aria-label="Confirmar antes de apagar"></label>
     <button class="btn wide" id="joinOpenBtn">Abrir nota compartilhada com código</button>
     <button class="btn wide" id="trashBtn">Lixeira</button>
     <button class="btn primary wide" id="cfgClose">Fechar</button>
@@ -607,7 +616,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       <button class="ib" id="shareBtn" aria-label="Compartilhar nota">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.7c2.3.2 3.7 1.6 4.2 4.3"/></svg>
       </button>
-      <button class="ib" id="ncolor" aria-label="Cor da nota">
+      <button class="ib" id="ncolor" aria-label="Cor da nota" aria-haspopup="true" aria-expanded="false">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>
       </button>
       <button class="ib warn" id="del" aria-label="Excluir nota">
@@ -618,11 +627,11 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     <div class="sharewarn" id="shareWarn" role="alert" hidden><span id="shareWarnTxt"></span><button id="shareWarnOk">Entendi</button></div>
     </div>
     <div class="scroll" id="scroll">
-    <input id="title" type="text" placeholder="Título" autocomplete="off" aria-label="Título da nota">
+    <input id="title" type="text" placeholder="Título" autocomplete="off" enterkeyhint="next" aria-label="Título da nota">
     <div class="ed empty" id="body" contenteditable="true" data-ph="Escreva sua nota…" role="textbox" aria-multiline="true" aria-label="Texto da nota"></div>
     </div>
     <div class="toolbar-wrap" id="toolbarWrap">
-      <div class="pop" id="pop" hidden></div>
+      <div class="pop" id="pop" role="group" hidden></div>
       <div class="toolbar" id="tools" role="toolbar" aria-label="Barra de formatação"></div>
     </div>
   </div>
@@ -630,7 +639,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 
 <script>
 (function () {
-  var APP_VERSION = '1.5'; /* versão do app: subir a cada atualização */
+  var APP_VERSION = '1.6'; /* versão do app: subir a cada atualização */
   document.getElementById('appVersion').textContent = 'Versão ' + APP_VERSION + ' · Desenvolvido por: Robertocabral87';
   var KEY = 'notas-coloridas-v1';
   try { localStorage.removeItem('minhas-anotacoes-formato'); } catch (e) {} /* sobra da função de copiar formatação, retirada na 1.2 */
@@ -686,6 +695,21 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     var map = {}; a.concat(b).forEach(function (n) { if (!map[n.id] || n.u > map[n.id].u) map[n.id] = n; });
     return Object.keys(map).map(function (k) { return map[k]; });
   }
+  /* nota vinda do aparelho ou da sincronização com campo faltando ou cor fora da lista
+     (ex.: criada numa versão com mais cores) entra arrumada, sem duplicar */
+  function cleanNotes(a) {
+    var map = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (n) {
+      if (!n || typeof n !== 'object' || typeof n.id !== 'string' || !n.id) return;
+      if (typeof n.t !== 'string') n.t = '';
+      if (typeof n.h !== 'string') n.h = '';
+      n.c = Math.max(0, Math.min(COLORS.length - 1, +n.c || 0));
+      if (!(n.u > 0)) n.u = Date.now();
+      if (!map[n.id]) { map[n.id] = n; out.push(n); }
+      else if (n.u > map[n.id].u) { out[out.indexOf(map[n.id])] = n; map[n.id] = n; }
+    });
+    return out;
+  }
   function load() {
     return openDb().then(function (d) {
       db = d;
@@ -735,6 +759,10 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   var cfg = { view: 'grid', sort: 'new', theme: 'auto', def: 0, prev: true, date: true, ask: true };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(CKEY) || '{}')); } catch (e) {}
   if (cfg.view === 'titles') cfg.view = 'list';
+  /* configuração antiga ou estragada não pode quebrar a tela */
+  if (cfg.view !== 'grid' && cfg.view !== 'list') cfg.view = 'grid';
+  if (cfg.theme !== 'auto' && cfg.theme !== 'light' && cfg.theme !== 'dark') cfg.theme = 'auto';
+  cfg.def = Math.max(0, Math.min(COLORS.length - 1, cfg.def | 0));
   function saveCfg() { try { localStorage.setItem(CKEY, JSON.stringify(cfg)); } catch (e) {} }
   function applyTheme() {
     if (cfg.theme === 'auto') document.documentElement.removeAttribute('data-theme');
@@ -819,8 +847,14 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       b.onclick = function () { openNote(n); };
       grid.appendChild(b);
     });
-    empty.hidden = list.length > 0;
     var total = live().length, lixo = notes.length - total;
+    empty.hidden = list.length > 0;
+    if (!list.length) { /* busca/filtro sem resultado não é o mesmo que não ter nota nenhuma */
+      empty.querySelector('strong').textContent = term || filter >= 0 ? 'Nada encontrado' : 'Nenhuma nota aqui';
+      empty.lastChild.textContent = term ? 'Nenhuma nota com “' + q.value.trim() + '”.'
+        : filter >= 0 ? 'Nenhuma nota na cor ' + COLORS[filter].toLowerCase() + '.'
+        : 'Toque no + para criar uma.';
+    }
     count.textContent = total + (total === 1 ? ' nota' : ' notas');
     $('#trashBtn').textContent = 'Lixeira (' + lixo + ')';
     if (!$('#trash').hidden) renderTrash();
@@ -846,8 +880,9 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     ed.contentEditable = v ? 'true' : 'false'; ttl.readOnly = !v;
     ed.setAttribute('data-ph', v ? 'Escreva sua nota…' : cur && !canEditNote(cur) ? 'Somente leitura' : 'Toque duas vezes para escrever');
     edEl.classList.toggle('reading', !v);
+    refreshState();
     if (!v) { closePop(); if (document.activeElement === ed || document.activeElement === ttl) document.activeElement.blur(); getSelection().removeAllRanges(); }
-    layoutTop(); pin(); if (toolbarFade) requestAnimationFrame(toolbarFade);
+    layoutTop(); pin(); fit(); if (toolbarFade) requestAnimationFrame(toolbarFade);
   }
   /* entra na edição com o cursor onde foram os dois toques */
   function editAt(x, y, target) {
@@ -1060,6 +1095,16 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (cur || topPanel() || !colorMenu.hidden)) goBack(); });
   q.addEventListener('input', render);
   ttl.addEventListener('input', touch);
+  ttl.addEventListener('keydown', function (e) { /* Enter no título desce para o texto */
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!cur || !canEditNote(cur)) return;
+    if (!editing) setEditing(true);
+    ed.focus();
+    var r = document.createRange(); r.selectNodeContents(ed); r.collapse(true);
+    var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    keepVisible();
+  });
   ed.addEventListener('input', touch);
   /* copiar e colar mantendo a formatação (cores, tamanhos, negrito, figurinhas...) */
   var OKCLS = /^(tg|z[0-9]|lm[1-3]|lp[1-5]|ck|fig|f[1-5]|box)$/;
@@ -1310,7 +1355,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     $('#tbFont').addEventListener('change', function (e) {
       var v = e.target.value; e.target.value = '';
       if (!v || !cur) return;
-      if (savedRange) { ed.focus(); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(savedRange); }
+      if (savedRange && ed.contains(savedRange.startContainer)) { ed.focus(); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(savedRange); }
       else focusEd();
       document.execCommand('fontName', false, v);
       touch(); refreshState();
@@ -1323,10 +1368,23 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       ed.focus(); var r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.removeAllRanges(); s.addRange(r);
     }
   }
-  function closePop() { var empurrava = popKind === 'figedit'; popKind = null; pop.hidden = true; pop.replaceChildren(); if (empurrava) layoutTop(); }
+  /* a cor da nota abre junto da paleta, no topo: é o único painel que também
+     aparece no modo leitura, quando a barra de formatação está oculta */
+  function placePop(kind) {
+    if (kind === 'note') { topEl.appendChild(pop); pop.classList.add('pop-top'); }
+    else { barWrap.insertBefore(pop, tools); pop.classList.remove('pop-top'); }
+    $('#ncolor').setAttribute('aria-expanded', kind === 'note' ? 'true' : 'false');
+  }
+  function closePop() {
+    var empurrava = popKind === 'figedit';
+    popKind = null; pop.hidden = true; pop.replaceChildren();
+    $('#ncolor').setAttribute('aria-expanded', 'false');
+    if (empurrava) layoutTop();
+  }
   function openPop(kind) {
     if (popKind === kind) { closePop(); return; }
-    popKind = kind; pop.replaceChildren(); pop.hidden = false;
+    popKind = kind; placePop(kind); pop.replaceChildren(); pop.hidden = false;
+    pop.setAttribute('aria-label', kind === 'fore' ? 'Cor do texto' : kind === 'hilite' ? 'Marca-texto' : 'Cor da nota');
     var lbl = document.createElement('div'); lbl.className = 'lbl';
     lbl.textContent = kind === 'fore' ? 'Cor do texto' : kind === 'hilite' ? 'Marca-texto' : 'Cor da nota';
     pop.appendChild(lbl);
@@ -1335,28 +1393,40 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       var b = document.createElement('button'); b.className = 'sw'; b.setAttribute('aria-label', it[0]);
       if (kind === 'fore') { b.textContent = 'A'; b.style.color = it[1] === 'inherit' ? 'var(--fg)' : it[1]; }
       else if (kind === 'hilite') { b.style.background = it[1] === 'transparent' ? 'var(--surface)' : it[1]; if (it[1] === 'transparent') b.textContent = '∅'; }
-      else { b.style.background = 'var(--n' + it[1] + ')'; if (cur && cur.c === it[1]) b.classList.add('cur'); }
+      else {
+        b.style.background = 'var(--n' + it[1] + ')';
+        var atual = !!(cur && cur.c === it[1]);
+        if (atual) { b.classList.add('cur'); b.textContent = '✓'; b.style.color = it[1] >= ESCURAS ? '#f4f5f8' : 'rgba(0,0,0,.65)'; }
+        b.setAttribute('aria-pressed', atual);
+      }
       b.onclick = function () {
-        if (kind === 'note') { cur.c = it[1]; paint(); touch(); }
-        else { focusEd(); document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, it[1]); touch(); }
+        if (kind === 'note') {
+          if (!cur || !canEditNote(cur)) { closePop(); return; } /* nota só para ver não muda de cor */
+          if (cur.c !== it[1]) { cur.c = it[1]; paint(); touch(); }
+        } else {
+          if (!cur || !editing) { closePop(); return; }
+          focusEd(); document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, it[1]); touch();
+        }
         closePop();
       };
       pop.appendChild(b);
     });
     if (kind !== 'note') {
       var wrap = document.createElement('label'); wrap.className = 'custom'; wrap.textContent = 'Outra cor';
-      var inp = document.createElement('input'); inp.type = 'color'; inp.value = kind === 'fore' ? '#2f5bea' : '#ffe600';
-      var saved = null, s0 = getSelection();
-      if (s0.rangeCount && ed.contains(s0.anchorNode)) saved = s0.getRangeAt(0).cloneRange();
+      var inp = document.createElement('input'); inp.type = 'color'; inp.setAttribute('aria-label', 'Outra cor'); inp.value = kind === 'fore' ? '#2f5bea' : '#ffe600';
       inp.onchange = function () {
-        if (!cur) return;
-        if (saved) { ed.focus(); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(saved); } else focusEd();
+        if (!cur || !editing) { closePop(); return; }
+        /* vale a seleção mais recente (savedRange), não a de quando o painel abriu */
+        if (savedRange && ed.contains(savedRange.startContainer)) { ed.focus(); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(savedRange); } else focusEd();
         document.execCommand(kind === 'fore' ? 'foreColor' : 'hiliteColor', false, inp.value); touch(); closePop();
       };
       wrap.appendChild(inp); pop.appendChild(wrap);
     }
   }
   $('#ncolor').onclick = function () { if (cur && canEditNote(cur)) openPop('note'); };
+  document.addEventListener('click', function (e) { /* tocar fora fecha o painel de cor da nota */
+    if (popKind === 'note' && !pop.contains(e.target) && !e.target.closest('#ncolor')) closePop();
+  });
   tools.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cmd]'); if (!b) return;
     var c = b.getAttribute('data-cmd');
@@ -1577,7 +1647,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   }
   var NIVEIS = ['f1', '', 'f2', 'f3', 'f4', 'f5'];
   function popTitle(kind, text) {
-    closePop(); popKind = kind; pop.hidden = false;
+    closePop(); popKind = kind; placePop(kind); pop.hidden = false;
     var l = document.createElement('div'); l.className = 'lbl'; l.textContent = text; pop.appendChild(l);
   }
   function openFigs() {
@@ -1642,8 +1712,8 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   /* ---------- texto grande apenas na seleção ---------- */
   var hintT = null;
   function hintPop(text) {
-    closePop(); var d = document.createElement('div'); d.className = 'lbl'; d.textContent = text; pop.appendChild(d); pop.hidden = false;
-    clearTimeout(hintT); hintT = setTimeout(function () { if (!popKind) closePop(); }, 2500);
+    closePop(); popKind = 'hint'; placePop('hint'); var d = document.createElement('div'); d.className = 'lbl'; d.textContent = text; pop.appendChild(d); pop.hidden = false;
+    clearTimeout(hintT); hintT = setTimeout(function () { if (popKind === 'hint') closePop(); }, 2500);
   }
   function textsIn(root) {
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, out = [];
@@ -1804,13 +1874,15 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   var STATE = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'];
   function refreshState() {
     if (!cur) return;
+    var a = getSelection().anchorNode, inEd = !!(a && ed.contains(a));
     STATE.forEach(function (c) {
       var b = tools.querySelector('[data-cmd="' + c + '"]'), on = false;
-      try { on = document.queryCommandState(c); } catch (e) {}
-      if (b) b.classList.toggle('on', on);
+      /* com o cursor no título, o estado é do título (negrito), não do texto */
+      if (inEd) { try { on = document.queryCommandState(c); } catch (e) {} }
+      if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     });
-    var a = getSelection().anchorNode;
-    tools.querySelector('[data-cmd="h2"]').classList.toggle('on', !!(a && ed.contains(a) && a !== ed && bigOf(a)));
+    var h2b = tools.querySelector('[data-cmd="h2"]'), big = !!(inEd && a !== ed && bigOf(a));
+    h2b.classList.toggle('on', big); h2b.setAttribute('aria-pressed', big);
   }
   document.addEventListener('selectionchange', refreshState);
 
@@ -1845,7 +1917,11 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     if (rect.bottom > l[1] - pad && rect.height < l[1] - l[0]) window.scrollBy(0, rect.bottom - l[1] + pad);
     else if (rect.top < l[0] + pad) window.scrollBy(0, rect.top - l[0] - pad);
   }
-  function fit() { if (!edEl.hidden) requestAnimationFrame(keepVisible); }
+  function fit() {
+    /* o fim da nota rola até passar da barra (e do painel aberto acima dela) */
+    $('#scroll').style.paddingBottom = (!edEl.hidden && editing) ? (barWrap.offsetHeight + 24) + 'px' : '';
+    if (!edEl.hidden) requestAnimationFrame(keepVisible);
+  }
   if (vv) vv.addEventListener('resize', fit);
   document.addEventListener('selectionchange', function () { requestAnimationFrame(keepVisible); });
   ed.addEventListener('input', keepVisible);
@@ -1903,7 +1979,13 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   function pushView() { try { history.pushState({ v: 1 }, ''); pushed++; } catch (e) {} }
   function popQuiet() { if (pushed > 0) { pushed--; quiet++; try { history.back(); } catch (e) { quiet--; } } }
   function topPanel() { return [$('#join'), $('#share'), $('#trash'), $('#cfg'), $('#sheet')].filter(function (el) { return !el.hidden; })[0]; }
-  function closeTop() { if (!colorMenu.hidden) { closeColorMenu(true); return; } var el = topPanel(); if (el) el.hidden = true; else if (cur) closeNote(); }
+  function closeTop() {
+    if (!colorMenu.hidden) { closeColorMenu(true); return; }
+    var el = topPanel();
+    if (el) el.hidden = true;
+    else if (popKind) closePop(); /* voltar fecha o painel aberto antes de fechar a nota */
+    else if (cur) closeNote();
+  }
   function goBack() {
     if (pushed > 0) { try { history.back(); return; } catch (e) {} }
     closeTop();
@@ -1991,7 +2073,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       Object.keys(o).forEach(function (k) { if (o[k] > cut && (!del[k] || o[k] > del[k])) del[k] = o[k]; });
     });
     var map = {};
-    notes.concat(rn).forEach(function (n) {
+    notes.concat(cleanNotes(rn)).forEach(function (n) {
       var o = map[n.id]; if (!o) { map[n.id] = n; return; }
       var win = n.u > o.u ? n : o, other = win === n ? o : n;
       /* o alfinete tem horário próprio: fixar não muda a data de edição da nota */
@@ -2068,6 +2150,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       });
       var req = { prompt: '' }; /* só chega aqui com toque da pessoa: a janela do Google é esperada */
       if (SYNC.email) req.hint = SYNC.email; /* entra na mesma conta, sem escolher de novo */
+      timer = setTimeout(function () { done('timeout'); }, 180000); /* sem resposta do Google, não trava a sincronização para sempre */
       tc.requestAccessToken(req);
     }, function (m) { fin(m, true); });
   }
@@ -2108,6 +2191,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     if (e === 'popup_closed') return 'Login cancelado.';
     if (e === 'access_denied') return 'Acesso negado no Google.';
     if (e === 'popup_failed_to_open') return 'O navegador bloqueou a janela de login. Permita pop-ups e tente de novo.';
+    if (e === 'timeout') return 'O Google não respondeu. Confira a internet e tente de novo.';
     return 'Não foi possível entrar (' + e + ').';
   }
   /* aplica o que veio do Drive, inclusive se houver uma nota aberta */
@@ -2670,7 +2754,11 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
           try { localStorage.removeItem(INVKEY); } catch (e) {}
           save(); render(); scheduleSync();
           $('#joinBtn').disabled = false;
-          $('#join').hidden = true; popQuiet();
+          /* fecha também a tela que estava embaixo (configurações/sincronização),
+             senão a nota abre atrás dela */
+          var fechou = 0;
+          [$('#join'), cfgEl, sheet].forEach(function (el) { if (!el.hidden) { el.hidden = true; fechou++; } });
+          while (fechou--) popQuiet();
           openNote(n);
           showToast(info.role === 'reader' ? 'Nota compartilhada adicionada. Você só pode ver.' : 'Nota compartilhada adicionada. Você pode editar.');
         });
@@ -2706,7 +2794,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 
   $('#add').disabled = true; paintSync();
   load().then(function (a) {
-    notes = a; ready = true; $('#add').disabled = false; save(); buildChips(); render();
+    notes = cleanNotes(a); ready = true; $('#add').disabled = false; save(); buildChips(); render();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     if (on()) { scheduleRenew(); sync(false); } /* entrou no app: sincroniza se o acesso ainda vale; vencido, espera o toque em Reconectar (sem popup) */
     if (freshInvite) openJoin(pendingInvite); /* só abre sozinho quando a pessoa acabou de chegar pelo link do convite */
