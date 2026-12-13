@@ -639,7 +639,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
 
 <script>
 (function () {
-  var APP_VERSION = '1.6'; /* versão do app: subir a cada atualização */
+  var APP_VERSION = '1.7'; /* versão do app: subir a cada atualização */
   document.getElementById('appVersion').textContent = 'Versão ' + APP_VERSION + ' · Desenvolvido por: Robertocabral87';
   var KEY = 'notas-coloridas-v1';
   try { localStorage.removeItem('minhas-anotacoes-formato'); } catch (e) {} /* sobra da função de copiar formatação, retirada na 1.2 */
@@ -2005,12 +2005,16 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   /* ID do app: quem usa só toca em "Entrar com Google" */
   var CFG = '430159236921-tbm6ba49fad1ob9jja8s0uhl6krfepmg.apps.googleusercontent.com';
   var token = null, tokenExp = 0, tokenScope = '', syncing = false, syncT = null, lastErr = '', again = false, syncCbs = [];
-  /* login único: a conta fica guardada. O acesso do Google vale ~1 hora e renová-lo
-     abre a janelinha de login do Google, então a renovação NUNCA acontece sozinha
-     ao abrir o app: com o acesso vencido, o app só mostra "Reconectar" e a janela
-     só abre quando a pessoa toca nele. Com o acesso ainda válido, sincroniza
-     sozinho ao abrir, ao sair e depois de editar, sem janela nenhuma. */
+  /* login único: a conta fica guardada e o app entra direto ao abrir. O acesso
+     do Google vale ~1 hora; vencido, o app renova sozinho ao abrir (com a conta
+     já autorizada e a sessão do Google ativa, a janelinha abre e fecha sem pedir
+     nada) e sincroniza sem mostrar "Reconectar". Só se a renovação automática
+     falhar (sessão do Google encerrada, permissão revogada ou o navegador
+     bloquear a janelinha sem um toque) é que aparece "Reconectar" — e, se foi
+     bloqueio do navegador, o primeiro toque em qualquer lugar da tela tenta de
+     novo, porque com toque a janelinha é permitida. */
   var pending = false, needsRecon = false, exiting = false, renewT = null, tokenWait = null;
+  var autoBlocked = false, autoFailAt = 0, touchArmed = false; /* autoBlocked: a renovação automática já falhou nesta abertura; não fica tentando sozinha de novo e de novo */
   var TKEY = 'minhas-anotacoes-token';
   var RENOVAR = 'O acesso ao Google precisa ser renovado. Suas notas continuam salvas no celular. Toque em Reconectar para sincronizar de novo.';
   var SEMNET = 'Sem internet. As notas estão salvas no celular e sincronizam sozinhas quando a conexão voltar.';
@@ -2025,7 +2029,8 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   var sheet = $('#sheet'), syncSt = $('#syncSt'), cid = $('#cid'), dotst = $('#dotst');
   try { var sj = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (sj) SYNC = sj; } catch (e) {}
   SYNC.id = CFG; SYNC.email = SYNC.email || ''; SYNC.name = SYNC.name || '';
-  if (SYNC.on && !valid()) { pending = true; needsRecon = true; } /* acesso vencido: espera o toque em Reconectar, sem abrir janela ao abrir o app */
+  function knownAccount() { return !!(SYNC.email || SYNC.last); } /* já entrou antes: pode renovar sozinho ao abrir */
+  if (SYNC.on && !valid()) { pending = true; needsRecon = !knownAccount(); } /* conta conhecida: renova sozinho ao abrir, sem mostrar "Reconectar" antes de tentar */
   try { localDel = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) {}
   function saveSync() { try { localStorage.setItem(SKEY, JSON.stringify(SYNC)); } catch (e) {} }
   function saveDel() { try { localStorage.setItem(DKEY, JSON.stringify(localDel)); } catch (e) {} }
@@ -2110,11 +2115,32 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     var wait = tokenExp - 5 * 60000 - Date.now();
     renewT = setTimeout(function () { if (on() && !document.hidden) sync(false); }, Math.max(wait, 1000));
   }
+  /* se o navegador bloquear a janelinha automática (sem toque, alguns bloqueiam),
+     o primeiro toque em qualquer lugar da tela tenta de novo: com toque, a
+     janelinha é permitida e, com a conta já autorizada, abre e fecha sozinha */
+  /* voltar ao app depois de um tempo é como abrir de novo: libera uma nova
+     tentativa automática (sem isso, um bloqueio antigo deixaria "Reconectar"
+     na tela para sempre, mesmo com a sessão do Google de volta) */
+  function allowAutoRetry() { if (autoBlocked && Date.now() - autoFailAt > 600000) autoBlocked = false; }
+  function armFirstTouch() {
+    if (touchArmed) return;
+    touchArmed = true;
+    document.addEventListener('pointerdown', function firstTouch(e) {
+      document.removeEventListener('pointerdown', firstTouch, true);
+      touchArmed = false;
+      if (!on() || !needsRecon || syncing) return;
+      if (e.target && e.target.closest && e.target.closest('#cloudBtn,#syncBtn')) return; /* esses botões já tentam por conta própria */
+      sync(true);
+    }, true);
+  }
   function getToken(interactive, cb, share) {
     if (valid() && (!share || hasShareScope())) return cb();
-    /* sem toque da pessoa, nunca pede acesso novo: pedir abre a janelinha de
-       login do Google (popup) sozinha. Fica pendente até tocar em Reconectar. */
-    if (!interactive) { needsRecon = true; return cb('pendente', true); }
+    /* conta já conhecida: renova sozinho ao abrir, sem esperar toque em
+       "Reconectar". Primeiro login nunca é automático, e depois de uma falha
+       automática não fica tentando sozinho de novo e de novo nesta abertura. */
+    if (!interactive && document.hidden) return cb('pendente', true); /* saindo do app não abre janelinha escondida: renova ao voltar */
+    if (!interactive && (!knownAccount() || autoBlocked)) { needsRecon = true; return cb('pendente', true); }
+    if (interactive) autoBlocked = false; /* toque da pessoa sempre pode tentar */
     if (tokenWait) { tokenWait.push({ interactive: interactive, cb: cb, share: share }); return; }
     if (!navigator.onLine) return cb(SEMNET, true);
     tokenWait = [{ interactive: interactive, cb: cb, share: share }];
@@ -2128,27 +2154,28 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     }
     loadGis(function () {
       var once = false, timer = null;
-      function done(err, plain) { if (!once) { once = true; clearTimeout(timer); fin(err, plain); } }
+      function done(err, plain) {
+        if (once) return;
+        once = true; clearTimeout(timer);
+        if (err && knownAccount()) { /* só agora, depois de tentar, é que aparece "Reconectar" */
+          needsRecon = true; autoBlocked = true; autoFailAt = Date.now();
+          if (!interactive && err === 'popup_failed_to_open') armFirstTouch(); /* navegador bloqueou sem toque: tenta no primeiro toque */
+        }
+        fin(err, plain);
+      }
       var wantShare = tokenWait.some(function (w) { return w.share; });
       var tc = google.accounts.oauth2.initTokenClient({
         client_id: SYNC.id, scope: wantShare ? SCOPE_SHARE : SCOPE,
         callback: function (r) {
-          if (r.error) {
-            if (!interactive || SYNC.last || SYNC.email) needsRecon = true; /* sessão do Google acabou ou permissão revogada */
-            return done(r.error);
-          }
+          if (r.error) return done(r.error); /* sessão do Google acabou ou permissão revogada */
           setToken(r.access_token, Date.now() + (r.expires_in || 3600) * 1000, r.scope || (wantShare ? SCOPE_SHARE : SCOPE));
-          needsRecon = false;
+          needsRecon = false; autoBlocked = false;
           scheduleRenew(); fetchAccount();
           done();
         },
-        error_callback: function (e) {
-          var type = (e && e.type) || 'erro';
-          if (SYNC.last || SYNC.email) needsRecon = true;
-          done(type);
-        }
+        error_callback: function (e) { done((e && e.type) || 'erro'); }
       });
-      var req = { prompt: '' }; /* só chega aqui com toque da pessoa: a janela do Google é esperada */
+      var req = { prompt: '' }; /* conta já autorizada: entra direto, sem escolher conta nem consentir de novo */
       if (SYNC.email) req.hint = SYNC.email; /* entra na mesma conta, sem escolher de novo */
       timer = setTimeout(function () { done('timeout'); }, 180000); /* sem resposta do Google, não trava a sincronização para sempre */
       tc.requestAccessToken(req);
@@ -2211,7 +2238,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     if (cb) syncCbs.push(cb);
     function flushCbs() { var c = syncCbs; syncCbs = []; c.forEach(function (f) { try { f(); } catch (e) {} }); }
     if (!ready || !on()) { flushCbs(); return; }
-    if (!interactive && needsRecon) { pending = true; paintSync(); flushCbs(); return; } /* esperando o toque em Reconectar, sem tentar sozinho toda hora */
+    if (!interactive && needsRecon && autoBlocked) { pending = true; paintSync(); flushCbs(); return; } /* a renovação automática já falhou nesta abertura: espera o toque em Reconectar, sem tentar sozinho toda hora */
     if (syncing) { again = true; return; }
     if (!navigator.onLine) { pending = true; lastErr = SEMNET; paintSync(); flushCbs(); return; }
     syncing = true; again = false; lastErr = ''; paintSync();
@@ -2243,7 +2270,7 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
       })
         .catch(function (e) {
           pending = true;
-          if (!token && !retried && on()) { handed = true; syncing = false; sync(false, true); return; } /* acesso venceu no meio: tenta de novo e, se venceu mesmo, fica pendente até o toque em Reconectar */
+          if (!token && !retried && on()) { handed = true; syncing = false; sync(false, true); return; } /* acesso venceu no meio: renova sozinho e tenta de novo; se não der, aí sim mostra Reconectar */
           lastErr = 'Erro ao sincronizar (' + e.message + '). Será tentado de novo.';
         })
         .then(function () { if (!handed) end(); });
@@ -2786,17 +2813,18 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
   $('#offBtn').onclick = function () {
     try { if (token && window.google) google.accounts.oauth2.revoke(token, function () {}); } catch (e) {}
     setToken(null); SYNC.on = false; SYNC.email = ''; SYNC.name = '';
-    lastErr = ''; pending = false; needsRecon = false; clearTimeout(renewT);
+    lastErr = ''; pending = false; needsRecon = false; autoBlocked = false; clearTimeout(renewT);
     saveSync(); paintSync();
   };
-  window.addEventListener('online', function () { if (on()) sync(false); }); /* a internet voltou: sincroniza o que ficou pendente */
+  window.addEventListener('online', function () { if (on()) { allowAutoRetry(); sync(false); } }); /* a internet voltou: sincroniza o que ficou pendente */
   setInterval(function () { if (!document.hidden) sync(false); }, 120000);
 
   $('#add').disabled = true; paintSync();
+  if (on() && !valid()) loadGis(function () {}, function () {}); /* deixa o login do Google pronto para entrar direto ao abrir */
   load().then(function (a) {
     notes = cleanNotes(a); ready = true; $('#add').disabled = false; save(); buildChips(); render();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-    if (on()) { scheduleRenew(); sync(false); } /* entrou no app: sincroniza se o acesso ainda vale; vencido, espera o toque em Reconectar (sem popup) */
+    if (on()) { scheduleRenew(); sync(false); } /* abriu o app: entra direto — sincroniza se o acesso ainda vale e renova sozinho se venceu */
     if (freshInvite) openJoin(pendingInvite); /* só abre sozinho quando a pessoa acabou de chegar pelo link do convite */
   });
   /* ao voltar para o app busca o que mudou; ao sair envia o que estiver pendente */
@@ -2804,13 +2832,13 @@ a.btn { display: grid; place-items: center; text-decoration: none; color: inheri
     if (document.hidden) {
       flush(); save(); clearTimeout(syncT);
       if (on() && pending) { exiting = true; sync(false); }
-    } else { exiting = false; if (on()) sync(false); }
+    } else { exiting = false; if (on()) { allowAutoRetry(); sync(false); } }
   });
   window.addEventListener('pagehide', function () {
     flush(); save(); clearTimeout(syncT);
     if (on() && pending) { exiting = true; sync(false); }
   });
-  window.addEventListener('pageshow', function () { exiting = false; if (on()) sync(false); });
+  window.addEventListener('pageshow', function () { exiting = false; if (on()) { allowAutoRetry(); sync(false); } });
 })();
 </script>
 <script>
